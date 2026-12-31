@@ -20,7 +20,7 @@ const parsePoint = (value) => {
     return [parseNumber(lon ?? '', 'location', -180, 180), parseNumber(lat, 'location', -90, 90)];
 };
 
-const containsText = (text) => new RegExp(text.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+const containsText = (text) => new RegExp(text.replaceAll('\0', '').trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
 
 const buildFilter = ({ q, city, deal }) => {
     // Skips any venue that scripts/migrateVenues.js has not converted yet.

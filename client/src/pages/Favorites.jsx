@@ -11,7 +11,7 @@ const Favorites = () => {
     queryFn: () => api('/users/me/favorites'),
   })
 
-  if (isError) return <Message title="We couldn't load your favorites" action="Try again" onAction={refetch} />
+  if (isError && !venues) return <Message title="We couldn't load your favorites" action="Try again" onAction={refetch} />
   if (venues?.length === 0) {
     return (
       <Message title="No favorites yet" action="Find a happy hour" to="/">
