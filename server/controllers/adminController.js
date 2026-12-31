@@ -4,14 +4,14 @@ const geocode = require('../utils/geocode');
 const { pickDetails } = require('./venuesController');
 
 const findVenue = async (id) => {
-    const venue = await Venues.findById(id);
+    const venue = await Venues.findById(id).select('+source');
     if (!venue) throw Object.assign(new Error('Venue not found'), { status: 404 });
     return venue;
 };
 
 const getQueue = async (req, res) => {
     const [venues, reports] = await Promise.all([
-        Venues.find({ isPending: true }).sort('createdAt'),
+        Venues.find({ isPending: true }).select('+source').sort('createdAt'),
         Reports.find().sort('createdAt').populate('venue', 'name'),
     ]);
     res.json({ venues, reports });

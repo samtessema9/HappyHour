@@ -67,6 +67,19 @@ const venueSchema = new mongoose.Schema(
         menuUrl: link,
         // True until an admin approves a visitor's submission.
         isPending: { type: Boolean, default: false },
+        // Where an imported venue came from, for the admin checking it. Queries leave it out unless asked.
+        source: {
+            type: new mongoose.Schema(
+                {
+                    id: { type: String, required: true },
+                    url: link,
+                    quotes: [String],
+                    note: String,
+                },
+                { _id: false }
+            ),
+            select: false,
+        },
         // When an admin last checked the details.
         verifiedAt: Date,
         happyHours: { type: [happyHourSchema], required: true, validate: [hasItems, 'Add at least one happy hour'] },
@@ -75,6 +88,7 @@ const venueSchema = new mongoose.Schema(
 );
 
 venueSchema.index({ location: '2dsphere' });
+venueSchema.index({ 'source.id': 1 }, { unique: true, sparse: true });
 
 venueSchema.pre('validate', function () {
     const { coordinates } = this.location;

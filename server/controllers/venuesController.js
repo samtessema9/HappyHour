@@ -51,6 +51,7 @@ const findVenues = (filter, near, within) => {
                 ...(within && { maxDistance: within * METERS_PER_MILE }),
             },
         },
+        { $unset: 'source' },
     ]);
 };
 

@@ -1,12 +1,14 @@
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import Alert from '@mui/material/Alert'
+import Box from '@mui/material/Box'
 import Skeleton from '@mui/material/Skeleton'
 import Stack from '@mui/material/Stack'
 import { api } from '../api'
 import DeleteButton from '../components/DeleteButton'
 import Message from '../components/Message'
 import VenueForm from '../components/VenueForm'
+import VenueSource from '../components/VenueSource'
 
 const EditVenue = () => {
   const { id } = useParams()
@@ -32,7 +34,7 @@ const EditVenue = () => {
       await api(path, { method: 'PATCH', body })
       if (report) await api(`/admin/reports/${report._id}`, { method: 'DELETE' })
     },
-    onSuccess: goTo(`/venues/${id}`),
+    onSuccess: goTo(venue?.isPending ? '/review' : `/venues/${id}`),
   })
   const remove = useMutation({ mutationFn: () => api(path, { method: 'DELETE' }), onSuccess: goTo('/review') })
 
@@ -45,6 +47,11 @@ const EditVenue = () => {
         <Alert severity="info" sx={{ width: '100%', maxWidth: 420, alignSelf: 'center' }}>
           Reported: {report.message}
         </Alert>
+      )}
+      {venue.isPending && venue.source && (
+        <Box sx={{ width: '100%', maxWidth: 420, alignSelf: 'center' }}>
+          <VenueSource source={venue.source} />
+        </Box>
       )}
       <VenueForm
         venue={venue}
