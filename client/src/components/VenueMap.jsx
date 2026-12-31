@@ -1,75 +1,72 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { Link as RouterLink } from 'react-router-dom'
-import { GoogleMap, InfoWindowF, MarkerF, useJsApiLoader } from '@react-google-maps/api'
-import Alert from '@mui/material/Alert'
+import { divIcon } from 'leaflet'
+import { MapContainer, Marker, Popup, TileLayer, useMap } from 'react-leaflet'
+import 'leaflet/dist/leaflet.css'
+import Box from '@mui/material/Box'
 import Link from '@mui/material/Link'
-import Skeleton from '@mui/material/Skeleton'
 import Typography from '@mui/material/Typography'
+import { theme } from '../theme'
 import { formatHours, formatStatus } from '../utils/happyHours'
 
-const FULL_SIZE = { width: '100%', height: '100%' }
-const OPTIONS = { streetViewControl: false, mapTypeControl: false, fullscreenControl: false, clickableIcons: false }
+const SEATTLE = [47.6062, -122.3321]
 const STREET_ZOOM = 15
 
-export const hasMap = Boolean(import.meta.env.VITE_API_KEY)
+const PIN = divIcon({
+  className: '',
+  html: `<svg viewBox="0 0 28 38" width="28" height="38" aria-hidden="true">
+    <path d="M14 1a13 13 0 0 0-13 13c0 9 13 23 13 23s13-14 13-23A13 13 0 0 0 14 1Z" fill="${theme.palette.primary.main}" stroke="#fff" stroke-width="2"/>
+    <circle cx="14" cy="14" r="5" fill="#fff"/>
+  </svg>`,
+  iconSize: [28, 38],
+  iconAnchor: [14, 37],
+  popupAnchor: [0, -34],
+})
 
-const toPosition = ({ location: { coordinates } }) => ({ lng: coordinates[0], lat: coordinates[1] })
+// Map points are stored longitude first. Leaflet wants latitude first.
+const toPosition = ({ location: { coordinates } }) => [coordinates[1], coordinates[0]]
 
-// Fills its parent, which must have a height.
-const VenueMap = ({ venues }) => {
-  const { isLoaded, loadError } = useJsApiLoader({ googleMapsApiKey: import.meta.env.VITE_API_KEY })
-  const [map, setMap] = useState(null)
-  const [selectedId, setSelectedId] = useState(null)
-  const selected = venues.find((venue) => venue._id === selectedId)
-
-  // Move the map only when the venues on it change, not each time the list refreshes.
+// Moves the map only when the venues on it change, not each time the list refreshes.
+const FitVenues = ({ venues }) => {
+  const map = useMap()
   const places = JSON.stringify(venues.map(toPosition))
+
   useEffect(() => {
     const positions = JSON.parse(places)
-    if (!map || !positions.length) return
-    if (positions.length === 1) {
-      map.setCenter(positions[0])
-      map.setZoom(STREET_ZOOM)
-      return
-    }
-    const bounds = new window.google.maps.LatLngBounds()
-    positions.forEach((position) => bounds.extend(position))
-    map.fitBounds(bounds)
+    if (positions.length) map.fitBounds(positions, { padding: [40, 40], maxZoom: STREET_ZOOM })
   }, [map, places])
 
-  if (loadError) return <Alert severity="info">The map couldn&apos;t load.</Alert>
-  if (!isLoaded) return <Skeleton variant="rounded" sx={FULL_SIZE} />
-
-  return (
-    <GoogleMap mapContainerStyle={FULL_SIZE} options={OPTIONS} onLoad={setMap} onClick={() => setSelectedId(null)}>
-      {venues.map((venue) => (
-        <MarkerF
-          key={venue._id}
-          position={toPosition(venue)}
-          title={venue.name}
-          onClick={() => setSelectedId(venue._id)}
-        />
-      ))}
-      {selected && (
-        <InfoWindowF
-          key={selected._id}
-          position={toPosition(selected)}
-          options={{ pixelOffset: new window.google.maps.Size(0, -36) }}
-          onCloseClick={() => setSelectedId(null)}
-        >
-          <>
-            <Link component={RouterLink} to={`/venues/${selected._id}`} variant="h3">
-              {selected.name}
-            </Link>
-            <Typography variant="body2">{selected.happyHours.map(formatHours).join(', ')}</Typography>
-            <Typography variant="body2" color="text.secondary">
-              {formatStatus(selected.status)}
-            </Typography>
-          </>
-        </InfoWindowF>
-      )}
-    </GoogleMap>
-  )
+  return null
 }
+
+// Fills its parent, which must have a height.
+const VenueMap = ({ venues }) => (
+  // "isolate" keeps the map's own layers from covering menus and buttons.
+  <Box sx={{ height: '100%', isolation: 'isolate', '& .leaflet-container': { height: '100%', font: 'inherit' } }}>
+    <MapContainer center={SEATTLE} zoom={12} scrollWheelZoom={false}>
+      <TileLayer
+        url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        maxZoom={19}
+      />
+      <FitVenues venues={venues} />
+      {venues.map((venue) => (
+        <Marker key={venue._id} position={toPosition(venue)} icon={PIN} title={venue.name} alt={venue.name}>
+          <Popup>
+            <Link component={RouterLink} to={`/venues/${venue._id}`} variant="h3" sx={{ '&&&': { color: 'primary.main' } }}>
+              {venue.name}
+            </Link>
+            <Typography component="div" variant="body2">
+              {venue.happyHours.map(formatHours).join(', ')}
+            </Typography>
+            <Typography component="div" variant="body2" color="text.secondary">
+              {formatStatus(venue.status)}
+            </Typography>
+          </Popup>
+        </Marker>
+      ))}
+    </MapContainer>
+  </Box>
+)
 
 export default VenueMap

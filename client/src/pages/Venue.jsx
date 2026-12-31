@@ -11,7 +11,7 @@ import FavoriteButton from '../components/FavoriteButton'
 import Message from '../components/Message'
 import ReportButton from '../components/ReportButton'
 import StatusLabel from '../components/StatusLabel'
-import VenueMap, { hasMap } from '../components/VenueMap'
+import VenueMap from '../components/VenueMap'
 import VenuePhoto from '../components/VenuePhoto'
 import { useUser } from '../hooks/useUser'
 import { DEAL_LABELS, formatDays, formatHours } from '../utils/happyHours'
@@ -93,11 +93,9 @@ const Venue = () => {
           )}
         </Stack>
       </Stack>
-      {hasMap && (
-        <Box sx={{ gridColumn: '1 / -1', height: 320, borderRadius: 1, overflow: 'hidden' }}>
-          <VenueMap venues={[venue]} />
-        </Box>
-      )}
+      <Box sx={{ gridColumn: '1 / -1', height: 320, borderRadius: 1, overflow: 'hidden' }}>
+        <VenueMap venues={[venue]} />
+      </Box>
     </Box>
   )
 }

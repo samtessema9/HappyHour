@@ -3,6 +3,7 @@
 Find happy hours near you.
 
 - **client/**: React (Vite) and Material UI
+- **Map**: Leaflet with OpenStreetMap, which needs no key
 - **server/**: Express API and MongoDB. It also serves the built client, so the whole app is one service.
 
 ## Run it locally
@@ -11,7 +12,6 @@ You need Node 22.12 or newer and a MongoDB database.
 
 ```sh
 cp server/.env.example server/.env    # database address and login secret
-cp client/.env.example client/.env    # Google Maps key
 npm run setup
 npm run dev:server                    # API on http://localhost:3001
 npm run dev:client                    # app on http://localhost:5173, in a second terminal
@@ -27,7 +27,7 @@ One Node service, from the root of the repository:
 | --- | --- |
 | Build command | `npm run build` |
 | Start command | `npm start` |
-| Environment | `DB_CONNECTION_STRING`, `JWT_SECRET`, `GEOCODER_USER_AGENT`, `VITE_API_KEY` (read at build time) |
+| Environment | `DB_CONNECTION_STRING`, `JWT_SECRET`, `GEOCODER_USER_AGENT` |
 
 ## Make someone an admin
 
