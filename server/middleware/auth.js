@@ -25,14 +25,9 @@ const requireUser = async (req, res, next) => {
     next();
 };
 
-const requireSelf = (req, res, next) => {
-    if (req.user.id !== req.params.id) return res.status(403).json({ error: 'Not allowed' });
-    next();
-};
-
 const requireAdmin = (req, res, next) => {
     if (!req.user.isAdmin) return res.status(403).json({ error: 'Not allowed' });
     next();
 };
 
-module.exports = { createToken, requireUser, requireSelf, requireAdmin };
+module.exports = { createToken, requireUser, requireAdmin };

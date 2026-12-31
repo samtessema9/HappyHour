@@ -1,10 +1,14 @@
 const bcrypt = require('bcryptjs');
 const Users = require('../models/Users');
+const Venues = require('../models/Venues');
 const { createToken } = require('../middleware/auth');
+const { withStatus } = require('../utils/happyHours');
 
 const MIN_PASSWORD_LENGTH = 6;
 
 const isText = (value) => typeof value === 'string' && value.trim() !== '';
+
+const signedIn = (user) => ({ user, token: createToken(user) });
 
 const getCurrentUser = (req, res) => res.json(req.user);
 
@@ -22,7 +26,7 @@ const addUser = async (req, res) => {
     }
 
     const user = await Users.create({ name, userName, password: await bcrypt.hash(password, 10) });
-    res.status(201).json({ user });
+    res.status(201).json(signedIn(user));
 };
 
 const loginUser = async (req, res) => {
@@ -34,21 +38,20 @@ const loginUser = async (req, res) => {
         return res.status(401).json({ error: 'Incorrect username or password' });
     }
 
-    res.json({ user, token: createToken(user) });
+    res.json(signedIn(user));
 };
 
 const editUser = async (req, res) => {
-    const { name, userName, favoriteVenues } = req.body;
+    const { name, userName } = req.body;
 
-    if (typeof userName === 'string' && userName.trim() !== req.user.userName) {
-        if (await Users.exists({ userName: userName.trim() })) {
-            return res.status(409).json({ error: 'That username is taken' });
-        }
+    if (!isText(name) || !isText(userName)) {
+        return res.status(400).json({ error: 'Name and username are required' });
+    }
+    if (await Users.exists({ userName: userName.trim(), _id: { $ne: req.user._id } })) {
+        return res.status(409).json({ error: 'That username is taken' });
     }
 
-    if (name !== undefined) req.user.name = name;
-    if (userName !== undefined) req.user.userName = userName;
-    if (favoriteVenues !== undefined) req.user.favoriteVenues = favoriteVenues;
+    req.user.set({ name, userName });
     res.json(await req.user.save());
 };
 
@@ -57,4 +60,25 @@ const deleteUser = async (req, res) => {
     res.status(204).end();
 };
 
-module.exports = { getCurrentUser, addUser, loginUser, editUser, deleteUser };
+const getFavorites = async (req, res) => {
+    const venues = await Venues.find({ _id: { $in: req.user.favoriteVenues }, happyHours: { $exists: true } })
+        .sort('name')
+        .lean();
+    res.json(venues.map(withStatus));
+};
+
+const updateFavorites = (operator) => async (req, res) => {
+    const update = { [operator]: { favoriteVenues: req.params.venueId } };
+    res.json(await Users.findByIdAndUpdate(req.user._id, update, { returnDocument: 'after' }));
+};
+
+module.exports = {
+    getCurrentUser,
+    addUser,
+    loginUser,
+    editUser,
+    deleteUser,
+    getFavorites,
+    addFavorite: updateFavorites('$addToSet'),
+    removeFavorite: updateFavorites('$pull'),
+};

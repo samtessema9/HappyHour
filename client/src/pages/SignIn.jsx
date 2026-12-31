@@ -1,153 +1,37 @@
-import { useState, useContext } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { PrimaryContext } from '../context/PrimaryContext';
-import { useMutation } from '@tanstack/react-query';
-import { api } from '../api';
-import Avatar from '@mui/material/Avatar';
-import Button from '@mui/material/Button';
-import CssBaseline from '@mui/material/CssBaseline';
-import TextField from '@mui/material/TextField';
-import FormControlLabel from '@mui/material/FormControlLabel';
-import Checkbox from '@mui/material/Checkbox';
-import Link from '@mui/material/Link';
-import Grid from '@mui/material/Grid';
-import Box from '@mui/material/Box';
-import { LockOutlined as LockOutlinedIcon } from '@mui/icons-material';
-import Typography from '@mui/material/Typography';
-import Container from '@mui/material/Container';
-import { createTheme, ThemeProvider } from '@mui/material/styles';
-import './index.css'
-
-function Copyright(props) {
-  return (
-    <Typography variant="body2" color="text.secondary" align="center" {...props}>
-      {'Copyright © '}
-      <Link color="inherit" href="/">
-        HappyHour
-      </Link>{' '}
-      {new Date().getFullYear()}
-      {'.'}
-    </Typography>
-  );
-}
-
-// TODO remove, this demo shouldn't need to reset the theme.
-
-const defaultTheme = createTheme();
+import { Link as RouterLink, Navigate, useLocation } from 'react-router-dom'
+import { useMutation } from '@tanstack/react-query'
+import Link from '@mui/material/Link'
+import TextField from '@mui/material/TextField'
+import { api } from '../api'
+import FormPage from '../components/FormPage'
+import { useUser } from '../hooks/useUser'
 
 const SignIn = () => {
-  const navigate = useNavigate()
-  const [error, setError] = useState('')
-
-  const {setLoggedInUser, setIsLoggedIn} = useContext(PrimaryContext)
-
-  const [formData, setFormData] = useState({
-    userName: '',
-    password: ''
+  const { user, signIn } = useUser()
+  const { state } = useLocation()
+  const mutation = useMutation({
+    mutationFn: (body) => api('/users/login', { method: 'POST', body }),
+    onSuccess: signIn,
   })
 
-  const signInFunction = () => api('/users/login', { method: 'POST', body: formData })
-
-  const signInRequest = useMutation({
-    mutationFn: signInFunction,
-
-    onSuccess: (data) => {
-      setIsLoggedIn(true)
-      setLoggedInUser(data.user)
-      localStorage.setItem('token', data.token)
-      setError('')
-        setFormData({
-          userName: '',
-          password: ''
-        })
-        navigate('/')
-    },
-
-    onError: (err) => {
-      setError(err.message)
-    }
-  })
-
-  const handleSubmit = async (event) => {
-    event.preventDefault();
-    signInRequest.mutate()
-  };
+  if (user) return <Navigate to={state?.from ?? '/'} replace />
 
   return (
-    <ThemeProvider theme={defaultTheme}>
-      <Container component="main" maxWidth="xs">
-        <CssBaseline />
-        <Box
-          sx={{
-            marginTop: 8,
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-          }}
-        >
-          <Avatar sx={{ m: 1, bgcolor: 'secondary.main' }}>
-            <LockOutlinedIcon />
-          </Avatar>
-          <Typography component="h1" variant="h5">
-            Sign in
-          </Typography>
-          <Box component="form" onSubmit={handleSubmit} noValidate sx={{ mt: 1 }}>
-            <TextField
-              margin="normal"
-              required
-              fullWidth
-              id="userName"
-              label="Username"
-              name="userName"
-              autoComplete="Username"
-              autoFocus
-              value={formData.userName}
-              onChange={(e) => setFormData({
-                ...formData,
-                [e.target.name]: e.target.value
-              })}
-            />
-            <TextField
-              margin="normal"
-              required
-              fullWidth
-              name="password"
-              label="Password"
-              type="password"
-              id="password"
-              autoComplete="current-password"
-              value={formData.password}
-              onChange={(e) => setFormData({
-                ...formData,
-                [e.target.name]: e.target.value
-              })}
-            />
-            {error.length > 0 && <span className="signInError">{error}</span>}
-            <FormControlLabel
-              control={<Checkbox value="remember" color="primary" />}
-              label="Remember me"
-            />
-            <Button
-              type="submit"
-              fullWidth
-              variant="contained"
-              sx={{ mt: 3, mb: 2 }}
-            >
-              Sign In
-            </Button>
-            <Grid container>
-              <Grid item>
-                <a id='signUpLink' onClick={() => navigate('/signUp')}>
-                  Don&apos;t have an account? Sign Up
-                </a>
-              </Grid>
-            </Grid>
-          </Box>
-        </Box>
-        <Copyright sx={{ mt: 8, mb: 4 }} />
-      </Container>
-    </ThemeProvider>
-  );
+    <FormPage
+      title="Sign in"
+      submitLabel="Sign in"
+      mutation={mutation}
+      onSubmit={mutation.mutate}
+      footer={
+        <Link component={RouterLink} to="/signUp" state={state}>
+          New here? Create an account
+        </Link>
+      }
+    >
+      <TextField required name="userName" label="Username" autoComplete="username" autoFocus />
+      <TextField required name="password" label="Password" type="password" autoComplete="current-password" />
+    </FormPage>
+  )
 }
 
 export default SignIn
