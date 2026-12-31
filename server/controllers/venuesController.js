@@ -1,5 +1,5 @@
 const Venues = require('../models/Venues');
-const { localTime, runsOn, getStatus } = require('../utils/happyHours');
+const { runsOn, getStatus, withStatus } = require('../utils/happyHours');
 
 const METERS_PER_MILE = 1609.34;
 const STATE_ORDER = { now: 0, later: 1, none: 2 };
@@ -49,8 +49,6 @@ const findVenues = (filter, near, within) => {
         },
     ]);
 };
-
-const withStatus = (venue) => ({ ...venue, status: getStatus(venue.happyHours, localTime(venue.timeZone)) });
 
 // GET /venues
 //   q       text in the name, address or deals

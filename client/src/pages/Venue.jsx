@@ -1,0 +1,73 @@
+import { useParams } from 'react-router-dom'
+import { useQuery } from '@tanstack/react-query'
+import Box from '@mui/material/Box'
+import Button from '@mui/material/Button'
+import Link from '@mui/material/Link'
+import Skeleton from '@mui/material/Skeleton'
+import Stack from '@mui/material/Stack'
+import Typography from '@mui/material/Typography'
+import { api } from '../api'
+import FavoriteButton from '../components/FavoriteButton'
+import Message from '../components/Message'
+import VenuePhoto from '../components/VenuePhoto'
+import { formatDays, formatHours } from '../utils/happyHours'
+
+const directionsUrl = ({ name, address }) =>
+  `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${name}, ${address}`)}`
+
+const Venue = () => {
+  const { id } = useParams()
+  const { data: venue, error, refetch } = useQuery({ queryKey: ['venue', id], queryFn: () => api(`/venues/${id}`) })
+
+  if (error?.status < 500) return <Message title="We couldn't find that venue" action="See all happy hours" to="/" />
+  if (error && !venue) return <Message title="We couldn't load this venue" action="Try again" onAction={refetch} />
+  if (!venue) return <Skeleton variant="rounded" height={400} />
+
+  return (
+    <Box sx={{ display: 'grid', gap: { xs: 3, md: 5 }, gridTemplateColumns: { md: '1fr 1fr' }, alignItems: 'start' }}>
+      <title>{`${venue.name} happy hour | HappyHour`}</title>
+      <VenuePhoto src={venue.img} sx={{ width: '100%', aspectRatio: '4 / 3', borderRadius: 1 }} />
+      <Stack spacing={3}>
+        <Stack direction="row" spacing={1} sx={{ alignItems: 'start', justifyContent: 'space-between' }}>
+          <div>
+            <Typography variant="h1" gutterBottom>
+              {venue.name}
+            </Typography>
+            <Typography color="text.secondary">{venue.address}</Typography>
+          </div>
+          <FavoriteButton venue={venue} sx={{ border: 1, borderColor: 'divider' }} />
+        </Stack>
+
+        <Stack spacing={2}>
+          {venue.happyHours.map((happyHour, index) => (
+            <div key={index}>
+              <Typography variant="h3" component="p">
+                {formatHours(happyHour)}
+              </Typography>
+              <Typography color="text.secondary">{formatDays(happyHour.days)}</Typography>
+            </div>
+          ))}
+        </Stack>
+
+        <Stack direction="row" useFlexGap spacing={1} sx={{ flexWrap: 'wrap' }}>
+          <Button variant="contained" href={directionsUrl(venue)} target="_blank" rel="noreferrer">
+            Directions
+          </Button>
+          {venue.menuUrl && (
+            <Button variant="outlined" href={venue.menuUrl} target="_blank" rel="noreferrer">
+              Menu
+            </Button>
+          )}
+          {venue.website && (
+            <Button variant="outlined" href={venue.website} target="_blank" rel="noreferrer">
+              Website
+            </Button>
+          )}
+        </Stack>
+        {venue.phone && <Link href={`tel:${venue.phone}`}>{venue.phone}</Link>}
+      </Stack>
+    </Box>
+  )
+}
+
+export default Venue

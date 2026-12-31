@@ -42,4 +42,6 @@ const getStatus = (happyHours, at) => {
     return { state: 'none' };
 };
 
-module.exports = { localTime, runsOn, getStatus };
+const withStatus = (venue) => ({ ...venue, status: getStatus(venue.happyHours, localTime(venue.timeZone)) });
+
+module.exports = { localTime, runsOn, getStatus, withStatus };
