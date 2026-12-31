@@ -40,7 +40,10 @@ const start = async () => {
     if (!process.env.JWT_SECRET) throw new Error('JWT_SECRET is not set');
     await connectToDB();
     await Users.init(); // Fails here if two existing accounts share a username.
-    app.listen(port, () => console.log(`listening on port: ${port}`));
+    app.listen(port, (err) => {
+        if (err) throw err;
+        console.log(`listening on port: ${port}`);
+    });
 };
 
 start().catch((err) => {
