@@ -2,6 +2,7 @@ require('dotenv').config();
 const express = require('express');
 const path = require('path');
 const connectToDB = require('./config/db');
+const Users = require('./models/Users');
 
 const app = express();
 const clientBuild = path.join(__dirname, '../client/dist');
@@ -27,6 +28,8 @@ app.use((err, req, res, next) => {
     if (err.name === 'ValidationError' || err.name === 'CastError') {
         return res.status(400).json({ error: 'Invalid request' });
     }
+    // Two people signed up with the same username at the same moment.
+    if (err.code === 11000) return res.status(409).json({ error: 'That username is taken' });
     if (err.status && err.status < 500) return res.status(err.status).json({ error: err.message });
 
     console.error(err);
@@ -36,7 +39,11 @@ app.use((err, req, res, next) => {
 const start = async () => {
     if (!process.env.JWT_SECRET) throw new Error('JWT_SECRET is not set');
     await connectToDB();
-    app.listen(port, () => console.log(`listening on port: ${port}`));
+    await Users.init(); // Fails here if two existing accounts share a username.
+    app.listen(port, (err) => {
+        if (err) throw err;
+        console.log(`listening on port: ${port}`);
+    });
 };
 
 start().catch((err) => {
