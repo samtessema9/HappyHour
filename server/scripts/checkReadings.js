@@ -82,7 +82,7 @@ const toVenue = async (place, { hours, deals = [], quotes, check }) => {
     });
     await venue.validate();
     const { _id, ...details } = venue.toObject();
-    return { source: place.source, ...details, quotes, sourceUrl: sources[0], check };
+    return { ...details, source: { id: place.source, url: sources[0], quotes, note: check } };
 };
 
 const run = async () => {
@@ -104,8 +104,10 @@ const run = async () => {
             rejected.push(`${name}: ${err.message}`);
         }
     }
+    // Clear ones first, so the review queue starts with the quick decisions.
+    venues.sort((a, b) => Boolean(a.source.note) - Boolean(b.source.note));
     fs.writeFileSync(path.join(DIR, 'venues.json'), JSON.stringify(venues, null, 2));
-    console.log(`${venues.length} ready (${venues.filter((venue) => venue.check).length} need a closer look). Saved to import/venues.json`);
+    console.log(`${venues.length} ready (${venues.filter((venue) => venue.source.note).length} need a closer look). Saved to import/venues.json`);
     if (skipped.length) console.log(`\n${skipped.length} skipped\n  ${skipped.join('\n  ')}`);
     if (rejected.length) console.log(`\n${rejected.length} REJECTED\n  ${rejected.join('\n  ')}`);
 };

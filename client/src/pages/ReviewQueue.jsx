@@ -1,6 +1,7 @@
 import { Link as RouterLink } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import Alert from '@mui/material/Alert'
+import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Paper from '@mui/material/Paper'
 import Skeleton from '@mui/material/Skeleton'
@@ -8,7 +9,7 @@ import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { api } from '../api'
 import Message from '../components/Message'
-import { formatDays, formatHours } from '../utils/happyHours'
+import PendingVenue from '../components/PendingVenue'
 
 const QueueItem = ({ title, details, children }) => (
   <Paper variant="outlined" sx={{ p: 2 }}>
@@ -53,14 +54,12 @@ const ReviewQueue = () => {
       {dismiss.isError && <Alert severity="error">{dismiss.error.message}</Alert>}
       {venues.length > 0 && (
         <Stack spacing={1.5}>
-          <Typography variant="h2">New venues</Typography>
-          {venues.map(({ _id, name, address, happyHours: [first] }) => (
-            <QueueItem key={_id} title={name} details={`${address} · ${formatHours(first)}, ${formatDays(first.days)}`}>
-              <Button variant="contained" component={RouterLink} to={`/venues/${_id}/edit`}>
-                Review
-              </Button>
-            </QueueItem>
-          ))}
+          <Typography variant="h2">New venues ({venues.length})</Typography>
+          <Box sx={{ display: 'grid', gap: 1.5, gridTemplateColumns: { md: '1fr 1fr' } }}>
+            {venues.map((venue) => (
+              <PendingVenue key={venue._id} venue={venue} />
+            ))}
+          </Box>
         </Stack>
       )}
       {reports.length > 0 && (

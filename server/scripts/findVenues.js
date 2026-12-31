@@ -186,18 +186,22 @@ const run = async () => {
     const withSites = places.filter((place) => place.website).sort((a, b) => (shuffleKey(a) < shuffleKey(b) ? -1 : 1)).slice(0, limit);
     console.log(`${places.length} places, reading ${withSites.length} websites`);
 
+    fs.mkdirSync(OUT, { recursive: true });
     const results = [];
+    const save = () => fs.writeFileSync(path.join(OUT, 'places.json'), JSON.stringify(results, null, 2));
     const queue = [...withSites];
     const worker = async () => {
         for (let place = queue.shift(); place; place = queue.shift()) {
             results.push(await readPlace(place));
-            if (results.length % 50 === 0) console.log(`  ${results.length} read`);
+            if (results.length % 100 === 0) {
+                save();
+                console.log(`  ${results.length} read`);
+            }
         }
     };
     await Promise.all(Array.from({ length: SITES_AT_ONCE }, worker));
 
-    fs.mkdirSync(OUT, { recursive: true });
-    fs.writeFileSync(path.join(OUT, 'places.json'), JSON.stringify(results, null, 2));
+    save();
     console.log(`${results.filter((place) => place.snippets.length).length} mention happy hour times. Saved to import/places.json`);
 };
 

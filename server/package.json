@@ -9,7 +9,8 @@
     "make-admin": "node scripts/makeAdmin.js",
     "migrate-venues": "node scripts/migrateVenues.js",
     "find-venues": "node scripts/findVenues.js",
-    "check-readings": "node scripts/checkReadings.js"
+    "check-readings": "node scripts/checkReadings.js",
+    "import-venues": "node scripts/importVenues.js"
   },
   "author": "sam tessema",
   "license": "ISC",
