@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import AppBar from '@mui/material/AppBar'
 import Button from '@mui/material/Button'
 import Container from '@mui/material/Container'
@@ -50,8 +50,7 @@ const AccountMenu = ({ user, onSignOut }) => {
 }
 
 const Header = () => {
-  const { user, isPending, signOut } = useUser()
-  const navigate = useNavigate()
+  const { user, isPending, isError, signOut } = useUser()
 
   return (
     <AppBar position="sticky" color="inherit" elevation={0} sx={{ borderBottom: 1, borderColor: 'divider' }}>
@@ -80,16 +79,8 @@ const Header = () => {
           <IconButton component={Link} to="/favorites" aria-label="Favorites" color="inherit">
             <FavoriteIcon />
           </IconButton>
-          {user && (
-            <AccountMenu
-              user={user}
-              onSignOut={() => {
-                signOut()
-                navigate('/')
-              }}
-            />
-          )}
-          {!user && !isPending && (
+          {user && <AccountMenu user={user} onSignOut={signOut} />}
+          {!user && !isPending && !isError && (
             <Button component={Link} to="/signIn">
               Sign in
             </Button>

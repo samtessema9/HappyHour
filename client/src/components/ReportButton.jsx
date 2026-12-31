@@ -21,14 +21,17 @@ const ReportButton = ({ venue }) => {
     onSuccess: () => setIsOpen(false),
   })
 
+  const open = () => {
+    if (!user) return navigate('/signIn', { state: { from: location } })
+    report.reset()
+    setIsOpen(true)
+  }
+
   if (report.isSuccess) return <Alert severity="success">Thanks, we&apos;ll check it.</Alert>
 
   return (
     <>
-      <Button
-        size="small"
-        onClick={() => (user ? setIsOpen(true) : navigate('/signIn', { state: { from: location } }))}
-      >
+      <Button size="small" onClick={open}>
         Report a change
       </Button>
       <Dialog open={isOpen} onClose={() => setIsOpen(false)} fullWidth maxWidth="xs">

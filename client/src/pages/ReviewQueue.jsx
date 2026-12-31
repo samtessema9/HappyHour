@@ -1,5 +1,6 @@
 import { Link as RouterLink } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import Alert from '@mui/material/Alert'
 import Button from '@mui/material/Button'
 import Paper from '@mui/material/Paper'
 import Skeleton from '@mui/material/Skeleton'
@@ -33,7 +34,7 @@ const ReviewQueue = () => {
     onSettled: () => queryClient.invalidateQueries({ queryKey: ['queue'] }),
   })
 
-  if (isError) return <Message title="We couldn't load the queue" action="Try again" onAction={refetch} />
+  if (isError && !data) return <Message title="We couldn't load the queue" action="Try again" onAction={refetch} />
   if (!data) return <Skeleton variant="rounded" height={200} />
 
   const { venues, reports } = data
@@ -49,6 +50,7 @@ const ReviewQueue = () => {
     <Stack spacing={4}>
       <title>Review queue | HappyHour</title>
       <Typography variant="h1">Review queue</Typography>
+      {dismiss.isError && <Alert severity="error">{dismiss.error.message}</Alert>}
       {venues.length > 0 && (
         <Stack spacing={1.5}>
           <Typography variant="h2">New venues</Typography>
@@ -67,7 +69,12 @@ const ReviewQueue = () => {
           {reports.map(({ _id, venue, message }) => (
             <QueueItem key={_id} title={venue.name} details={message}>
               <Button onClick={() => dismiss.mutate(_id)}>Dismiss</Button>
-              <Button variant="contained" component={RouterLink} to={`/venues/${venue._id}/edit`}>
+              <Button
+                variant="contained"
+                component={RouterLink}
+                to={`/venues/${venue._id}/edit`}
+                state={{ report: { _id, message } }}
+              >
                 Edit venue
               </Button>
             </QueueItem>

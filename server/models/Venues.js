@@ -4,6 +4,10 @@ const tzlookup = require('tz-lookup');
 const DEAL_TYPES = ['beer', 'wine', 'cocktails', 'food'];
 const DAY = 24 * 60;
 
+// Lists sent to the API can contain null, which Mongoose allows by default.
+const hasNoGaps = (list) => list.every(Boolean);
+const hasItems = (list) => list.length > 0 && hasNoGaps(list);
+
 const dealSchema = new mongoose.Schema(
     {
         type: { type: String, enum: DEAL_TYPES, required: true },
@@ -17,7 +21,11 @@ const dealSchema = new mongoose.Schema(
 const happyHourSchema = new mongoose.Schema(
     {
         // 0 is Sunday. Empty means the days are not known yet.
-        days: [{ type: Number, min: 0, max: 6 }],
+        days: {
+            type: [{ type: Number, min: 0, max: 6 }],
+            required: true,
+            validate: [(days) => days.every(Number.isInteger), 'Invalid days'],
+        },
         start: { type: Number, required: true, min: 0, max: DAY - 1 },
         end: {
             type: Number,
@@ -29,7 +37,7 @@ const happyHourSchema = new mongoose.Schema(
                 message: 'A happy hour must end after it starts',
             },
         },
-        deals: [dealSchema],
+        deals: { type: [dealSchema], required: true, validate: [hasNoGaps, 'Invalid deals'] },
     },
     { _id: false }
 );
@@ -61,7 +69,7 @@ const venueSchema = new mongoose.Schema(
         isPending: { type: Boolean, default: false },
         // When an admin last checked the details.
         verifiedAt: Date,
-        happyHours: { type: [happyHourSchema], validate: [(list) => list?.length > 0, 'Add at least one happy hour'] },
+        happyHours: { type: [happyHourSchema], required: true, validate: [hasItems, 'Add at least one happy hour'] },
     },
     { timestamps: true }
 );

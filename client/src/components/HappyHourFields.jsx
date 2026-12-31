@@ -15,14 +15,14 @@ const MONDAY_FIRST = [1, 2, 3, 4, 5, 6, 0]
 const NEW_DEAL = { type: 'beer', text: '' }
 
 const DealFields = ({ deal, onChange, onRemove }) => (
-  <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+  <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center' }}>
     <TextField
       select
       size="small"
       value={deal.type}
       onChange={(event) => onChange({ ...deal, type: event.target.value })}
       slotProps={{ htmlInput: { 'aria-label': 'Deal type' } }}
-      sx={{ width: 140, flexShrink: 0 }}
+      sx={{ width: 116, flexShrink: 0 }}
     >
       {Object.entries(DEAL_LABELS).map(([type, label]) => (
         <MenuItem key={type} value={type}>

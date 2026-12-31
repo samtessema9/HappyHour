@@ -17,7 +17,7 @@ const AddVenue = () => {
 
   if (mutation.isSuccess) {
     return (
-      <Message title="Thanks for the tip!" action="Back to happy hours" to="/">
+      <Message title="Thanks for the tip!" action="Add another" onAction={mutation.reset}>
         {mutation.data.name} will appear once we&apos;ve checked it.
       </Message>
     )

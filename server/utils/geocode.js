@@ -23,9 +23,9 @@ const geocode = async (address) => {
 
     const [place] = results;
     const city = place?.address.city ?? place?.address.town ?? place?.address.village;
-    // Without a road it matched a whole city or region, not a venue.
-    if (!city || !place.address.road) {
-        throw failure(400, "We couldn't find that address. Include the street, city and state, without a suite number.");
+    // Without a house number it matched only the street or city, which would put the pin in the wrong place.
+    if (!city || !place.address.house_number) {
+        throw failure(400, "We couldn't find that address. Check the street number, and leave out any suite number.");
     }
     return {
         city: city.replace(/^City of /, ''),

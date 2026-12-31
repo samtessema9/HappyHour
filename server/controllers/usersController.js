@@ -63,7 +63,7 @@ const deleteUser = async (req, res) => {
 
 const getFavorites = async (req, res) => {
     const venues = await Venues.find({ ...PUBLIC, _id: { $in: req.user.favoriteVenues } }).sort('name').lean();
-    res.json(venues.map(withStatus));
+    res.json(venues.map((venue) => withStatus(venue)));
 };
 
 const updateFavorites = (operator) => async (req, res) => {
