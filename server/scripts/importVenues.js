@@ -8,7 +8,11 @@ const Venues = require('../models/Venues');
 
 const SAME_PLACE = 200; // Meters.
 
-const simplify = (name) => name.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
+// Padded with spaces, so that only whole words match: "Cotto" is not "The Cottontail".
+const simplify = (name) => {
+    const words = name.toLowerCase().normalize('NFD').replace(/[^a-z0-9\s]/g, '').trim().split(/\s+/);
+    return ` ${words.join(' ')} `;
+};
 
 const metersBetween = ([lonA, latA], [lonB, latB]) => {
     const metersPerDegree = 111_320;
