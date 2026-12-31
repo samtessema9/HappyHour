@@ -27,9 +27,11 @@ One Node service, from the root of the repository:
 | --- | --- |
 | Build command | `npm run build` |
 | Start command | `npm start` |
-| Environment | `DB_CONNECTION_STRING`, `JWT_SECRET`, `VITE_API_KEY` (read at build time) |
+| Environment | `DB_CONNECTION_STRING`, `JWT_SECRET`, `GEOCODER_USER_AGENT`, `VITE_API_KEY` (read at build time) |
 
 ## Make someone an admin
+
+Admins approve submitted venues, handle reports and edit any venue.
 
 ```sh
 cd server && npm run make-admin -- <username>

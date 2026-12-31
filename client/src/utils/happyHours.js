@@ -1,4 +1,4 @@
-const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+export const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
 // 990 -> "4:30 PM"
 export const formatTime = (minutes) => {
@@ -34,4 +34,15 @@ export const formatStatus = ({ state, minutes, at }) => {
 export const parseTime = (text) => {
   const [hour, minute] = text.split(':').map(Number)
   return hour * 60 + minute
+}
+
+// 1050 -> "17:30", the format of a time input
+export const toTimeInput = (minutes) =>
+  [Math.floor(minutes / 60) % 24, minutes % 60].map((part) => String(part).padStart(2, '0')).join(':')
+
+// An end at or before the start means it runs past midnight.
+export const toMinuteRange = (startText, endText) => {
+  const start = parseTime(startText)
+  const end = parseTime(endText)
+  return { start, end: end <= start ? end + 24 * 60 : end }
 }

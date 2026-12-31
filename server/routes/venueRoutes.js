@@ -1,14 +1,14 @@
 const express = require('express');
-const { getVenues, getCities, getVenueById, editVenue, deleteVenue } = require('../controllers/venuesController');
-const { requireUser, requireAdmin } = require('../middleware/auth');
+const venues = require('../controllers/venuesController');
+const { requireUser } = require('../middleware/auth');
 
 const router = express.Router();
 
-router.get('/', getVenues);
-router.get('/cities', getCities);
-router.get('/:id', getVenueById);
+router.get('/', venues.getVenues);
+router.get('/cities', venues.getCities);
+router.get('/:id', venues.getVenueById);
 
-router.patch('/:id', requireUser, requireAdmin, editVenue);
-router.delete('/:id', requireUser, requireAdmin, deleteVenue);
+router.post('/', requireUser, venues.addVenue);
+router.post('/:id/reports', requireUser, venues.reportVenue);
 
 module.exports = router;

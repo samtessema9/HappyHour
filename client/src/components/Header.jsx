@@ -9,6 +9,7 @@ import Menu from '@mui/material/Menu'
 import MenuItem from '@mui/material/MenuItem'
 import Toolbar from '@mui/material/Toolbar'
 import Typography from '@mui/material/Typography'
+import AddIcon from '@mui/icons-material/Add'
 import AccountIcon from '@mui/icons-material/AccountCircleOutlined'
 import FavoriteIcon from '@mui/icons-material/FavoriteBorder'
 import { useUser } from '../hooks/useUser'
@@ -27,6 +28,11 @@ const AccountMenu = ({ user, onSignOut }) => {
           Signed in as {user.name}
         </Typography>
         <Divider />
+        {user.isAdmin && (
+          <MenuItem component={Link} to="/review" onClick={close}>
+            Review queue
+          </MenuItem>
+        )}
         <MenuItem component={Link} to="/account" onClick={close}>
           Account
         </MenuItem>
@@ -59,6 +65,18 @@ const Header = () => {
           >
             HappyHour
           </Typography>
+          <Button component={Link} to="/venues/new" startIcon={<AddIcon />} sx={{ display: { xs: 'none', sm: 'inline-flex' } }}>
+            Add a venue
+          </Button>
+          <IconButton
+            component={Link}
+            to="/venues/new"
+            aria-label="Add a venue"
+            color="inherit"
+            sx={{ display: { sm: 'none' } }}
+          >
+            <AddIcon />
+          </IconButton>
           <IconButton component={Link} to="/favorites" aria-label="Favorites" color="inherit">
             <FavoriteIcon />
           </IconButton>

@@ -14,6 +14,7 @@ app.use((req, res, next) => {
 });
 
 app.use('/api/venues', require('./routes/venueRoutes'));
+app.use('/api/admin', require('./routes/adminRoutes'));
 app.use('/api/users', require('./routes/userRoutes'));
 
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
@@ -24,10 +25,13 @@ app.get('/{*path}', (req, res) => res.sendFile('index.html', { root: clientBuild
 
 // Every controller error ends up here, so one bad request cannot stop the server.
 app.use((err, req, res, next) => {
-    if (err.name === 'ValidationError' || err.name === 'CastError') {
-        return res.status(400).json({ error: 'Invalid request' });
+    if (err.name === 'ValidationError') {
+        const [first] = Object.values(err.errors);
+        return res.status(400).json({ error: first.name === 'CastError' ? 'Invalid request' : first.message });
     }
-    if (err.status && err.status < 500) return res.status(err.status).json({ error: err.message });
+    if (err.name === 'CastError') return res.status(400).json({ error: 'Invalid request' });
+    // Errors with a status were written for people to read.
+    if (err.status) return res.status(err.status).json({ error: err.message });
 
     console.error(err);
     res.status(500).json({ error: 'Something went wrong' });

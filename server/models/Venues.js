@@ -57,7 +57,11 @@ const venueSchema = new mongoose.Schema(
         phone: { type: String, trim: true, maxlength: 30 },
         website: link,
         menuUrl: link,
-        happyHours: { type: [happyHourSchema], validate: [(list) => list.length > 0, 'Add at least one happy hour'] },
+        // True until an admin approves a visitor's submission.
+        isPending: { type: Boolean, default: false },
+        // When an admin last checked the details.
+        verifiedAt: Date,
+        happyHours: { type: [happyHourSchema], validate: [(list) => list?.length > 0, 'Add at least one happy hour'] },
     },
     { timestamps: true }
 );
