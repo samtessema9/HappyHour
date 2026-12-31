@@ -9,8 +9,11 @@ import StatusLabel from './StatusLabel'
 import VenuePhoto from './VenuePhoto'
 
 const VenueCard = ({ venue, dealType }) => {
-  // While something is on or coming up today, show only a deal that applies then.
-  const deals = venue.status.deals ?? venue.happyHours.flatMap((happyHour) => happyHour.deals)
+  // After a search by time, show a deal from a happy hour that fits it.
+  // Otherwise, while something is on or coming up today, show only a deal that applies then.
+  const matches = venue.happyHours.filter((happyHour) => happyHour.isMatch)
+  const allDeals = (happyHours) => happyHours.flatMap((happyHour) => happyHour.deals)
+  const deals = matches.length ? allDeals(matches) : (venue.status.deals ?? allDeals(venue.happyHours))
   const topDeal = deals.find(({ type }) => type === dealType) ?? deals[0]
 
   return (
@@ -32,7 +35,7 @@ const VenueCard = ({ venue, dealType }) => {
             </Typography>
           )}
           {venue.happyHours.map((happyHour, index) => (
-            <Typography key={index}>
+            <Typography key={index} sx={{ fontWeight: happyHour.isMatch ? 600 : undefined }}>
               {formatHours(happyHour)}
               <Typography component="span" variant="body2" color="text.secondary">
                 {` · ${formatDays(happyHour.days)}`}

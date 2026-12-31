@@ -1,7 +1,7 @@
 const Reports = require('../models/Reports');
 const Venues = require('../models/Venues');
 const geocode = require('../utils/geocode');
-const { runsOn, getStatus, withDeal, withStatus } = require('../utils/happyHours');
+const { isMatch, withDeal, withStatus } = require('../utils/happyHours');
 
 const METERS_PER_MILE = 1609.34;
 const STATE_ORDER = { now: 0, later: 1, none: 2 };
@@ -60,29 +60,33 @@ const findVenues = (filter, near, within) => {
 //   city    exact city name
 //   deal    beer, wine, cocktails or food
 //   when    now, or today (on now or starting later)
-//   day     0 (Sunday) to 6, instead of "when"
-//   time    minutes after midnight, on the chosen day or any day
+//   day, startsBy, until
+//           instead of "when": 0 (Sunday) to 6, and times in minutes after midnight (1 AM that night is 1500).
+//           One happy hour must fit them all. The ones that do are marked "isMatch".
 //   near    "lat,lon"; adds a distance in miles and sorts by it
 //   within  miles, with "near"
 const getVenues = async (req, res) => {
     const { when, deal } = req.query;
     const day = parseNumber(req.query.day, 'day', 0, 6);
-    const time = parseNumber(req.query.time, 'time', 0, 1439);
+    const startsBy = parseNumber(req.query.startsBy, 'start time', 0, 1740);
+    const until = parseNumber(req.query.until, 'end time', 0, 1740);
     const near = parsePoint(req.query.near);
     const within = parseNumber(req.query.within, 'distance', 0.1, 500);
 
-    const isOnAt = (venue) => {
-        const happyHours = withDeal(venue.happyHours, deal);
-        if (time === undefined) return day === undefined || happyHours.some((happyHour) => runsOn(happyHour, day));
-        const days = day === undefined ? [0, 1, 2, 3, 4, 5, 6] : [day];
-        return days.some((each) => getStatus(happyHours, { day: each, minutes: time }).state === 'now');
+    const isPicky = [day, startsBy, until].some((value) => value !== undefined);
+    const markMatches = (venue) => {
+        const matches = withDeal(venue.happyHours, deal).filter((each) => isMatch(each, { day, startsBy, until }));
+        const happyHours = venue.happyHours.map((each) => ({ ...each, isMatch: matches.includes(each) }));
+        // What is on right now would only confuse a search for another time.
+        return { ...venue, happyHours, status: { state: 'none' } };
     };
     const matchesWhen = ({ status }) =>
         (when !== 'now' || status.state === 'now') && (when !== 'today' || status.state !== 'none');
 
-    const venues = (await findVenues(buildFilter(req.query), near, within))
+    let venues = (await findVenues(buildFilter(req.query), near, within))
         .map((venue) => withStatus(venue, deal))
-        .filter((venue) => isOnAt(venue) && matchesWhen(venue));
+        .filter(matchesWhen);
+    if (isPicky) venues = venues.map(markMatches).filter((venue) => venue.happyHours.some((each) => each.isMatch));
 
     if (!near) {
         venues.sort(

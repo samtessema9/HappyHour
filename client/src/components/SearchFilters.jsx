@@ -6,12 +6,17 @@ import MenuItem from '@mui/material/MenuItem'
 import Stack from '@mui/material/Stack'
 import TextField from '@mui/material/TextField'
 import { api } from '../api'
-import { DEAL_LABELS } from '../utils/happyHours'
+import { DEAL_LABELS, formatTime } from '../utils/happyHours'
 import SearchBox from './SearchBox'
 
 const WHEN_LABELS = { now: 'On now', today: 'Today', any: 'Any time', pick: 'Pick a time' }
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 const DISTANCES = ['1', '3', '5', '10', '25']
+
+// Every half hour, in minutes after midnight. Hours past 24 are after midnight that night.
+const halfHours = (from, to) => Array.from({ length: (to - from) * 2 + 1 }, (_, index) => from * 60 + index * 30)
+const START_TIMES = halfHours(11, 18)
+const END_TIMES = halfHours(16, 26)
 
 const FilterChip = ({ label, isOn, onClick }) => (
   <Chip
@@ -23,6 +28,20 @@ const FilterChip = ({ label, isOn, onClick }) => (
     sx={{ height: 36, bgcolor: isOn ? undefined : 'background.paper' }}
   />
 )
+
+const PickSelect = ({ anyLabel, options, ...props }) => (
+  <TextField select slotProps={{ select: { displayEmpty: true }, inputLabel: { shrink: true } }} {...props}>
+    <MenuItem value="">{anyLabel}</MenuItem>
+    {options.map(({ value, label }) => (
+      <MenuItem key={value} value={String(value)}>
+        {label}
+      </MenuItem>
+    ))}
+  </TextField>
+)
+
+const DAY_OPTIONS = DAYS.map((label, value) => ({ value, label }))
+const toOptions = (times) => times.map((value) => ({ value, label: formatTime(value) }))
 
 const SearchFilters = ({ filters, onChange, when }) => {
   const { data: cities = [] } = useQuery({ queryKey: ['cities'], queryFn: () => api('/venues/cities') })
@@ -69,31 +88,33 @@ const SearchFilters = ({ filters, onChange, when }) => {
       </Stack>
 
       {when === 'pick' && (
-        <Stack direction="row" spacing={1.5} sx={{ maxWidth: 400 }}>
-          <TextField
-            select
+        <Box sx={{ display: 'grid', gap: 1.5, gridTemplateColumns: { xs: '1fr 1fr', sm: 'repeat(3, 180px)' } }}>
+          <PickSelect
             name="day"
             label="Day"
+            anyLabel="Any day"
+            options={DAY_OPTIONS}
             value={filters.day}
             onChange={change}
-            slotProps={{ select: { displayEmpty: true }, inputLabel: { shrink: true } }}
-          >
-            <MenuItem value="">Any day</MenuItem>
-            {DAYS.map((day, index) => (
-              <MenuItem key={day} value={String(index)}>
-                {day}
-              </MenuItem>
-            ))}
-          </TextField>
-          <TextField
-            type="time"
-            name="time"
-            label="Time"
-            value={filters.time}
-            onChange={change}
-            slotProps={{ inputLabel: { shrink: true } }}
+            sx={{ gridColumn: { xs: '1 / -1', sm: 'auto' } }}
           />
-        </Stack>
+          <PickSelect
+            name="startsBy"
+            label="Starts by"
+            anyLabel="Any time"
+            options={toOptions(START_TIMES)}
+            value={filters.startsBy}
+            onChange={change}
+          />
+          <PickSelect
+            name="until"
+            label="Goes until"
+            anyLabel="Any time"
+            options={toOptions(END_TIMES)}
+            value={filters.until}
+            onChange={change}
+          />
+        </Box>
       )}
     </Stack>
   )
