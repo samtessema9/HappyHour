@@ -16,10 +16,11 @@ const Results = ({ filters, setFilters, clearFilters, position, results }) => {
       </Alert>
     )
   }
-  if (results.isError) {
+  if (results.isError && !results.data) {
     return <Message title="We couldn't load happy hours" action="Try again" onAction={results.refetch} />
   }
-  if (results.data?.venues.length === 0) {
+  const venues = results.data?.venues
+  if (venues?.length === 0) {
     const canWiden = filters.place !== 'all'
     return (
       <Message
@@ -31,7 +32,7 @@ const Results = ({ filters, setFilters, clearFilters, position, results }) => {
       </Message>
     )
   }
-  return <VenueGrid venues={results.data?.venues} dealType={filters.deal} />
+  return <VenueGrid venues={venues} dealType={filters.deal} />
 }
 
 const Home = () => {
@@ -44,7 +45,7 @@ const Home = () => {
       <title>HappyHour</title>
       <Typography variant="h1">{TITLES[filters.place] ?? `Happy hours in ${filters.place}`}</Typography>
       <SearchFilters filters={filters} onChange={setFilters} when={isLaterOnly ? 'any' : filters.when} />
-      {isLaterOnly && <Typography>Nothing is on right now. Here is everything else, soonest first.</Typography>}
+      {isLaterOnly && <Typography>No matches on right now. Here are the others.</Typography>}
       <Results {...search} />
     </Stack>
   )

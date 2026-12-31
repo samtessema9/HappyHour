@@ -9,7 +9,8 @@ import StatusLabel from './StatusLabel'
 import VenuePhoto from './VenuePhoto'
 
 const VenueCard = ({ venue, dealType }) => {
-  const deals = venue.happyHours.flatMap((happyHour) => happyHour.deals)
+  // While something is on or coming up today, show only a deal that applies then.
+  const deals = venue.status.deals ?? venue.happyHours.flatMap((happyHour) => happyHour.deals)
   const topDeal = deals.find(({ type }) => type === dealType) ?? deals[0]
 
   return (
