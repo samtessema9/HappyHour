@@ -80,7 +80,10 @@ const getVenues = async (req, res) => {
 
     if (!near) {
         venues.sort(
-            (a, b) => STATE_ORDER[a.status.state] - STATE_ORDER[b.status.state] || a.name.localeCompare(b.name)
+            (a, b) =>
+                STATE_ORDER[a.status.state] - STATE_ORDER[b.status.state] ||
+                (a.status.minutes ?? 0) - (b.status.minutes ?? 0) ||
+                a.name.localeCompare(b.name)
         );
     }
     res.json(venues);

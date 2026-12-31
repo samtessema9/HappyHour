@@ -20,3 +20,18 @@ export const formatDays = (days) => {
   const isRun = order.length > 2 && order.at(-1) - order[0] === order.length - 1
   return isRun ? `${names[0]}–${names.at(-1)}` : names.join(', ')
 }
+
+export const DEAL_LABELS = { beer: 'Beer', wine: 'Wine', cocktails: 'Cocktails', food: 'Food' }
+
+// "Ends in 45 min", "On until 6 PM", "Starts at 4 PM", or null when nothing is left today.
+export const formatStatus = ({ state, minutes, at }) => {
+  if (state === 'none') return null
+  if (minutes < 60) return `${state === 'now' ? 'Ends' : 'Starts'} in ${minutes} min`
+  return state === 'now' ? `On until ${formatTime(at)}` : `Starts at ${formatTime(at)}`
+}
+
+// "17:30" -> 1050
+export const parseTime = (text) => {
+  const [hour, minute] = text.split(':').map(Number)
+  return hour * 60 + minute
+}

@@ -22,6 +22,7 @@ export const theme = createTheme({
   },
   components: {
     MuiButton: { defaultProps: { disableElevation: true } },
+    MuiOutlinedInput: { styleOverrides: { root: { backgroundColor: '#ffffff' } } },
     MuiTextField: { defaultProps: { fullWidth: true } },
   },
 })

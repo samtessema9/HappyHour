@@ -31,13 +31,16 @@ const minutesLeft = (happyHour, { day, minutes }) => {
 const minutesUntilStart = (happyHour, { day, minutes }) =>
     runsOn(happyHour, day) && happyHour.start > minutes ? happyHour.start - minutes : null;
 
+const describe = (state, minutes, at) => ({ state, minutes, at: (at.minutes + minutes) % DAY });
+
 // What a venue has on at the given moment: on now, starting later that day, or nothing.
+// "minutes" is how long until it ends or starts, and "at" is that time on the venue's clock.
 const getStatus = (happyHours, at) => {
     const left = happyHours.map((happyHour) => minutesLeft(happyHour, at)).filter((value) => value !== null);
-    if (left.length) return { state: 'now', minutes: Math.max(...left) };
+    if (left.length) return describe('now', Math.max(...left), at);
 
     const until = happyHours.map((happyHour) => minutesUntilStart(happyHour, at)).filter((value) => value !== null);
-    if (until.length) return { state: 'later', minutes: Math.min(...until) };
+    if (until.length) return describe('later', Math.min(...until), at);
 
     return { state: 'none' };
 };
