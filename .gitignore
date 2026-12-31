@@ -2,7 +2,9 @@ node_modules
 dist
 *.log
 *.local
-.env
+# Secrets. Only the example files belong in the repo.
+.env*
+!.env.example
 .DS_Store
 .vscode
 .idea
