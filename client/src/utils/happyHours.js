@@ -1,0 +1,22 @@
+const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+
+// 990 -> "4:30 PM"
+export const formatTime = (minutes) => {
+  const hour = Math.floor(minutes / 60) % 24
+  const minute = minutes % 60
+  return `${hour % 12 || 12}${minute ? `:${String(minute).padStart(2, '0')}` : ''} ${hour < 12 ? 'AM' : 'PM'}`
+}
+
+export const formatHours = ({ start, end }) => `${formatTime(start)} – ${formatTime(end)}`
+
+// [1, 2, 3, 4, 5] -> "Mon–Fri", [0, 6] -> "Sat, Sun"
+export const formatDays = (days) => {
+  if (!days.length) return 'Days not confirmed'
+  if (days.length === 7) return 'Every day'
+
+  // Weeks read Monday to Sunday.
+  const order = days.map((day) => (day + 6) % 7).sort((a, b) => a - b)
+  const names = order.map((index) => DAY_NAMES[(index + 1) % 7])
+  const isRun = order.length > 2 && order.at(-1) - order[0] === order.length - 1
+  return isRun ? `${names[0]}–${names.at(-1)}` : names.join(', ')
+}

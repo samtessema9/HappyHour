@@ -21,17 +21,6 @@ const Navbar = () => {
                 <button 
                     onClick={() => {
                         if (isLoggedIn) {
-                            navigate('/addVenue')
-                        } else {
-                            navigate('/signIn')
-                        }
-                    }}
-                >
-                    Add Venue
-                </button>
-                <button 
-                    onClick={() => {
-                        if (isLoggedIn) {
                             navigate('/favoriteVenues')
                         } else {
                             navigate('/signIn')

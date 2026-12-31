@@ -68,23 +68,6 @@
     display: block;
 }
 
-#add-form {
-    width: 30em;
-    margin-left: auto;
-    margin-right: auto;
-    margin-top: 2em;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-}
-
-#add-form button {
-    margin-left: auto;
-    margin-right: auto;
-    margin-top: 2em;
-}
-
 #signUpLink {
     padding-left: 3em;
     font-size: 1.1em;
@@ -96,14 +79,6 @@
 
 #signInLink {
     font-size: 1.1em;
-}
-
-#menuImg {
-    margin-top: 3em;
-}
-
-#fileUpload {
-    margin-top: 2em;
 }
 
 .venue-list {

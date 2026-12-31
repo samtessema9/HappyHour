@@ -4,7 +4,6 @@ import { useQuery } from '@tanstack/react-query';
 import './index.css'
 import VenueCard from '../components/Card';
 import { api } from '../api';
-import Filter from '../components/Filter';
 
 
 const Home = () => {
@@ -21,10 +20,7 @@ const Home = () => {
 
     if (getVenues.isLoading) {
         return (
-            <>
-                <h3>Loading...</h3>
-                <Filter />
-            </>
+            <h3>Loading...</h3>
         )
 
     }  
@@ -39,7 +35,6 @@ const Home = () => {
                     return <VenueCard venue={venue} key={venue._id}/>
                 })}
             </div>
-            <Filter />
         </div>
      );
 }

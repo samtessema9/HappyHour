@@ -1,22 +1,73 @@
 const mongoose = require('mongoose');
+const tzlookup = require('tz-lookup');
 
-const venueSchema = new mongoose.Schema({
-    name: {type: String, required: true},
-    img: {type: String, default: "https://www.mashed.com/img/gallery/yes-a-bar-that-rotates-while-you-drink-really-exists/intro-1648734567.jpg"},
-    rating: {type: Number, min: 0, max: 5, default: 0},
-    hours: {
-        start: {type: String, required: true},
-        end: {type: String, required: true}
+const DEAL_TYPES = ['beer', 'wine', 'cocktails', 'food'];
+const DAY = 24 * 60;
+
+const dealSchema = new mongoose.Schema(
+    {
+        type: { type: String, enum: DEAL_TYPES, required: true },
+        text: { type: String, required: true, trim: true, maxlength: 80 },
     },
-    address: {
-        address: {type: String, required: true},
-        lon: {type: Number, required: true},
-        lat: {type: Number, required: true}
+    { _id: false }
+);
+
+// Times are minutes after midnight, in the venue's own time zone.
+// One that runs past midnight ends after 1440: 10 PM to 2 AM is 1320 to 1560.
+const happyHourSchema = new mongoose.Schema(
+    {
+        // 0 is Sunday. Empty means the days are not known yet.
+        days: [{ type: Number, min: 0, max: 6 }],
+        start: { type: Number, required: true, min: 0, max: DAY - 1 },
+        end: {
+            type: Number,
+            required: true,
+            validate: {
+                validator(end) {
+                    return end > this.start && end - this.start <= DAY;
+                },
+                message: 'A happy hour must end after it starts',
+            },
+        },
+        deals: [dealSchema],
     },
-    phoneNumber: {type: Number},
-    siteLink: {type: String},
-    menu: {type: Buffer}
+    { _id: false }
+);
+
+const isPoint = ([lon, lat, ...rest]) => Math.abs(lon) <= 180 && Math.abs(lat) <= 90 && rest.length === 0;
+
+const link = {
+    type: String,
+    trim: true,
+    match: [/^(https?:\/\/|\/(?!\/))/i, 'Links must start with http:// or https://'],
+};
+
+const venueSchema = new mongoose.Schema(
+    {
+        name: { type: String, required: true, trim: true, maxlength: 100 },
+        img: link,
+        address: { type: String, required: true, trim: true, maxlength: 200 },
+        city: { type: String, required: true, trim: true, maxlength: 80 },
+        location: {
+            type: { type: String, enum: ['Point'], default: 'Point' },
+            // Longitude first, as MongoDB expects.
+            coordinates: { type: [Number], validate: [isPoint, 'Invalid location'] },
+        },
+        timeZone: String,
+        phone: { type: String, trim: true, maxlength: 30 },
+        website: link,
+        menuUrl: link,
+        happyHours: { type: [happyHourSchema], validate: [(list) => list.length > 0, 'Add at least one happy hour'] },
+    },
+    { timestamps: true }
+);
+
+venueSchema.index({ location: '2dsphere' });
+
+venueSchema.pre('validate', function () {
+    const { coordinates } = this.location;
+    if (isPoint(coordinates)) this.timeZone = tzlookup(coordinates[1], coordinates[0]);
 });
 
 module.exports = mongoose.model('Venue', venueSchema);
-
+module.exports.DEAL_TYPES = DEAL_TYPES;
