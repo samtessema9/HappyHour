@@ -1,124 +1,61 @@
-const Users = require('../models/Users');
 const bcrypt = require('bcrypt');
-const jwt = require('jsonwebtoken');
-const asyncHandler = require('express-async-handler')
+const asyncHandler = require('express-async-handler');
+const Users = require('../models/Users');
+const { createToken } = require('../middleware/auth');
 
-const generateToken = (id) => {
-    return jwt.sign({id}, process.env.JWT_SECRET)
-  }
+const MIN_PASSWORD_LENGTH = 6;
 
-const getUsers = async (req, res) => {
-    const users = await Users.find()
-    res.json(users);
-}
+const isText = (value) => typeof value === 'string' && value.trim() !== '';
 
+const getCurrentUser = (req, res) => res.json(req.user);
 
-const getUserWithToken = async (req, res) => {
-    try {
-        const token = req.headers.authorization.split(' ')[1];
-        console.log(token)
-        
-        if (!token) {
-            return res.status(403).json({error: "please include a token"})
+const addUser = asyncHandler(async (req, res) => {
+    const { name, userName, password } = req.body;
+
+    if (!isText(name) || !isText(userName)) {
+        return res.status(400).json({ error: 'Name and username are required' });
+    }
+    if (typeof password !== 'string' || password.length < MIN_PASSWORD_LENGTH) {
+        return res.status(400).json({ error: `Password must be at least ${MIN_PASSWORD_LENGTH} characters` });
+    }
+    if (await Users.exists({ userName: userName.trim() })) {
+        return res.status(409).json({ error: 'That username is taken' });
+    }
+
+    const user = await Users.create({ name, userName, password: await bcrypt.hash(password, 10) });
+    res.status(201).json({ user });
+});
+
+const loginUser = asyncHandler(async (req, res) => {
+    const { userName, password } = req.body;
+
+    // Requiring plain text also stops query objects from reaching the database.
+    const user = isText(userName) && isText(password) && (await Users.findOne({ userName: userName.trim() }));
+    if (!user || !(await bcrypt.compare(password, user.password))) {
+        return res.status(401).json({ error: 'Incorrect username or password' });
+    }
+
+    res.json({ user, token: createToken(user) });
+});
+
+const editUser = asyncHandler(async (req, res) => {
+    const { name, userName, favoriteVenues } = req.body;
+
+    if (typeof userName === 'string' && userName.trim() !== req.user.userName) {
+        if (await Users.exists({ userName: userName.trim() })) {
+            return res.status(409).json({ error: 'That username is taken' });
         }
-
-        const userId = jwt.verify(token, process.env.JWT_SECRET)
-        console.log(userId)
-
-        const user = await Users.findById(userId.id)
-
-        res.json(user)
-        
-    }
-    catch (err) {
-        return res.status(500).send(`could not find user.`)
-    }
-}
-
-
-const addUser = async (req, res) => {
-    try {
-        const user = req.body
-
-        const existingUser = await Users.findOne({userName: user.userName})
-
-        if (existingUser) {
-            return res.status(400).json({error: 'user already exists'})
-        }
-        
-        const salt = await bcrypt.genSalt(10)
-        const hashedPassword = await bcrypt.hash(user.password, salt)
-        user.password = hashedPassword;
-
-        const newUser = await Users.create(user)
-
-        res.json({user: newUser})
-    }
-    catch (err) {
-        return res.status(500).send(`could not create user.`)
-    }
-}
-
-const loginUser = asyncHandler( async (req, res) => {
-    try {
-        console.log('login attempt')
-        const {userName, password} = req.body
-  
-        const user = await Users.findOne({userName: userName})
-    
-        if (!user) {
-            console.log('user not found')
-            return res.status(404).json({ error: "User not found" });
-        }
-    
-        const correctPassword = await bcrypt.compare(password, user.password)
-
-        if (!correctPassword) {
-            return res.status(404).json({error: "Incorrect password"})
-        } 
-
-        res.json({
-            user: user,
-            token: generateToken(user._id)
-        })
-    }
-    catch (err) {
-        return res.status(500).json({error: err.message})
     }
 
-})
+    if (name !== undefined) req.user.name = name;
+    if (userName !== undefined) req.user.userName = userName;
+    if (favoriteVenues !== undefined) req.user.favoriteVenues = favoriteVenues;
+    res.json(await req.user.save());
+});
 
-const editUser = async (req, res) => {
-    try {
-        console.log(req.body)
-        const updates = req.body
-        const updatedUser = await Users.findByIdAndUpdate(req.params.id, updates, {new: true})
-        console.log(updatedUser)
-        res.json(updatedUser)
-    }
-    catch (err) {
-        return res.status(500).send(`could not edit user.`)
-    }
-}
+const deleteUser = asyncHandler(async (req, res) => {
+    await req.user.deleteOne();
+    res.status(204).end();
+});
 
-
-const deleteUser = async (req, res) => {
-    try {
-        const deletedUser = await Users.findByIdAndDelete(req.params.id)
-        res.json(deletedUser)
-    }
-    catch (err) {
-        return res.status(500).send({error: `could not delete user.`})
-    }
-}
-
-
-module.exports = {
-    getUsers,
-    // getUserById,
-    addUser,
-    loginUser,
-    editUser,
-    deleteUser,
-    getUserWithToken
-}
+module.exports = { getCurrentUser, addUser, loginUser, editUser, deleteUser };

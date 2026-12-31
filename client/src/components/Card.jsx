@@ -26,6 +26,7 @@ const VenueCard = ({venue}) => {
     const response = await axios({
         url: `https://happyhour-api.onrender.com/users/${userId}`,
         method: 'PATCH',
+        headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
         data: {
           favoriteVenues: updatedUser.favoriteVenues,
         }

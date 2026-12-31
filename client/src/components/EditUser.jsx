@@ -29,6 +29,7 @@ const EditUser = () => {
             const response = await axios({
                 url: `https://happyhour-api.onrender.com/users/${loggedInUser._id}`,
                 method: 'PATCH',
+                headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
                 data: formData
             })
             

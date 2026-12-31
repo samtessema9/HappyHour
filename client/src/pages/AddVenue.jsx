@@ -58,6 +58,7 @@ const AddVenue = () => {
     const response = await axios({
       url: 'https://happyhour-api.onrender.com/venues',
       method: 'POST',
+      headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
       data: dataToBeSent
     })
 
