@@ -9,8 +9,6 @@ const Details = () => {
   const [displayMenu, setDisplayMenu] = useState(false);
   let imageUrl = null;
 
-  console.log(currentVenue)
-
   if (Object.keys(currentVenue).length === 0) {
     return <Navigate to="/" />;
   }

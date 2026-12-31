@@ -1,8 +1,8 @@
-import {useState, useContext, useEffect} from 'react';
+import { useState, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PrimaryContext } from '../context/PrimaryContext';
 import { useMutation } from '@tanstack/react-query';
-import axios from 'axios';
+import { api } from '../api';
 import Avatar from '@mui/material/Avatar';
 import Button from '@mui/material/Button';
 import CssBaseline from '@mui/material/CssBaseline';
@@ -12,7 +12,7 @@ import Checkbox from '@mui/material/Checkbox';
 import Link from '@mui/material/Link';
 import Grid from '@mui/material/Grid';
 import Box from '@mui/material/Box';
-import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
+import { LockOutlined as LockOutlinedIcon } from '@mui/icons-material';
 import Typography from '@mui/material/Typography';
 import Container from '@mui/material/Container';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
@@ -39,21 +39,14 @@ const SignIn = () => {
   const navigate = useNavigate()
   const [error, setError] = useState('')
 
-  const {setLoggedInUser, isLoggedIn, setIsLoggedIn} = useContext(PrimaryContext)
+  const {setLoggedInUser, setIsLoggedIn} = useContext(PrimaryContext)
 
   const [formData, setFormData] = useState({
     userName: '',
     password: ''
   })
 
-  const signInFunction = async () => {
-    const response = await axios({
-      url: 'https://happyhour-api.onrender.com/users/login',
-      method: 'POST',
-      data: formData
-    })
-    return response.data
-  }
+  const signInFunction = () => api('/users/login', { method: 'POST', body: formData })
 
   const signInRequest = useMutation({
     mutationFn: signInFunction,
@@ -71,7 +64,7 @@ const SignIn = () => {
     },
 
     onError: (err) => {
-      setError('Invalid credentials')
+      setError(err.message)
     }
   })
 
@@ -145,7 +138,7 @@ const SignIn = () => {
             <Grid container>
               <Grid item>
                 <a id='signUpLink' onClick={() => navigate('/signUp')}>
-                  {"Don't have an account? Sign Up"}
+                  Don&apos;t have an account? Sign Up
                 </a>
               </Grid>
             </Grid>

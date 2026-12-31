@@ -1,4 +1,4 @@
-import { useContext } from 'react';
+import { Fragment, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PrimaryContext } from '../context/PrimaryContext';
 import List from '@mui/material/List';
@@ -28,17 +28,17 @@ const DropDownItems = ( {array} ) => {
     <List 
       sx={style} 
       component="nav" 
-      aria-label="mailbox folders"
+      aria-label="matching venues"
       onClick={handleClick}
     >
       {array.map(venue => {
         return (
-            <>
-                <ListItem button key={venue._id}>
+            <Fragment key={venue._id}>
+                <ListItem button>
                     <ListItemText primary={venue.name} />
                 </ListItem>  
                 <Divider />
-            </> 
+            </Fragment>
         )
       })}
     </List>

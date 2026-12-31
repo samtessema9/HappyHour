@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "lint": "eslint src --ext js,jsx --report-unused-disable-directives --max-warnings 0",
+    "lint": "eslint src --max-warnings 0",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -16,25 +16,19 @@
     "@mui/material": "^5.13.6",
     "@mui/x-date-pickers": "^6.10.2",
     "@react-google-maps/api": "^2.18.1",
-    "@tanstack/react-query": "^4.29.25",
-    "@tanstack/react-query-devtools": "^4.29.25",
-    "axios": "^1.4.0",
+    "@tanstack/react-query": "^5.109.0",
     "dayjs": "^1.11.9",
-    "file-type": "^18.5.0",
-    "google-map-react": "^2.2.1",
-    "moment": "^2.29.4",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
-    "react-router-dom": "^6.14.1"
+    "react-router-dom": "^7.18.8"
   },
   "devDependencies": {
-    "@types/react": "^18.0.37",
-    "@types/react-dom": "^18.0.11",
-    "@vitejs/plugin-react": "^4.0.0",
-    "eslint": "^8.38.0",
-    "eslint-plugin-react": "^7.32.2",
-    "eslint-plugin-react-hooks": "^4.6.0",
-    "eslint-plugin-react-refresh": "^0.3.4",
-    "vite": "^4.3.9"
+    "@eslint/js": "^9.39.5",
+    "@vitejs/plugin-react": "^6.4.0",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.1",
+    "vite": "^8.4.6"
   }
 }

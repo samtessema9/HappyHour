@@ -15,12 +15,7 @@ const TimePickerComponent = () => {
         <TimePicker
           label="Controlled picker"
           value={value}
-          onChange={(newValue) => {
-            setValue(newValue.$d)
-            const date = dayjs(newValue.$d)
-            const formattedDate = date.format('h:mm A')
-            console.log(formattedDate)
-            }}
+          onChange={setValue}
         />
       </DemoContainer>
     </LocalizationProvider>

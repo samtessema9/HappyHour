@@ -1,28 +1,16 @@
 import { useContext } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import axios from 'axios';
+import { api } from '../api';
 import VenueCard from '../components/Card';
 import { PrimaryContext } from '../context/PrimaryContext';
 
 const FavoriteVenues = () => {
-  const { loggedInUser } = useContext(PrimaryContext); 
+  const { loggedInUser } = useContext(PrimaryContext);
+  const favoriteIds = loggedInUser.favoriteVenues ?? [];
 
   const { data: favoriteVenues, isLoading, isError } = useQuery({
-    queryKey: ['favoriteVenues'],
-    queryFn: async () => {
-      const venueIds = loggedInUser.favoriteVenues;
-      const venueRequests = venueIds.map(async (venueId) => {
-        const response = await axios({
-          method: 'get',
-          url: `https://happyhour-api.onrender.com/venues/${venueId}`,
-        });
-        return response.data;
-      });
-
-      const favoriteVenuesData = await Promise.all(venueRequests);
-      return favoriteVenuesData;
-    },
-    enabled: loggedInUser && loggedInUser.favoriteVenues.length > 0, // Only fetch if there are favorite venues
+    queryKey: ['favoriteVenues', favoriteIds],
+    queryFn: () => Promise.all(favoriteIds.map((id) => api(`/venues/${id}`))),
   });
 
   if (isLoading) {
@@ -38,7 +26,7 @@ const FavoriteVenues = () => {
       <h2>Favorite Venues</h2>
       <div className="venue-list">
         {favoriteVenues?.map((venue) => (
-          <VenueCard key={venue.id} venue={venue} />
+          <VenueCard key={venue._id} venue={venue} />
         ))}
       </div>
     </div>

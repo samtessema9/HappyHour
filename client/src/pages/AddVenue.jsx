@@ -4,7 +4,7 @@ import TimePickerComponent from '../utils/TimePicker';
 import Grid from '@mui/material/Grid';
 import TextField from '@mui/material/TextField';
 import { Button } from '@mui/material';
-import axios from 'axios';
+import { api } from '../api';
 import './index.css'
 
 const AddVenue = () => {
@@ -55,12 +55,7 @@ const AddVenue = () => {
     dataToBeSent.append("address", address)
     dataToBeSent.append("menu", formData.menu)
 
-    const response = await axios({
-      url: 'https://happyhour-api.onrender.com/venues',
-      method: 'POST',
-      headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
-      data: dataToBeSent
-    })
+    await api('/venues', { method: 'POST', body: dataToBeSent })
 
     setFormData({
       name: '',
@@ -77,7 +72,6 @@ const AddVenue = () => {
     })
 
     navigate('/')
-    console.log(response.data)
 
   }
 
@@ -161,7 +155,6 @@ const AddVenue = () => {
           id="fileUpload"
           type="file" 
           onChange={(e) => {
-            console.log(typeof e.target.files[0])
             setFormData({
               ...formData,
               menu: e.target.files[0]
@@ -174,7 +167,6 @@ const AddVenue = () => {
         <Button
             variant="contained"
             type='submit'
-            onClick={handleSubmit}
         >
           Submit
         </Button>

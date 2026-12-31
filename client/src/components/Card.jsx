@@ -1,69 +1,30 @@
-import {useState, useContext} from 'react';
+import { useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PrimaryContext } from '../context/PrimaryContext';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
 import StarRating from './Rating';
 import { Card, CardMedia, CardContent, Typography, Button, IconButton } from '@mui/material';
-import TurnedInSharpIcon from '@mui/icons-material/TurnedInSharp';
-import axios from 'axios';
+import { TurnedInSharp as TurnedInSharpIcon } from '@mui/icons-material';
+import { api } from '../api';
 import './index.css'
 
 const VenueCard = ({venue}) => {
-  const {setCurrentVenue, isLoggedIn, loggedInUser} = useContext(PrimaryContext);
+  const {setCurrentVenue, isLoggedIn, loggedInUser, setLoggedInUser} = useContext(PrimaryContext);
   const navigate = useNavigate()
-  const queryClient = useQueryClient();
 
 
-  const updateUserFavorites = async ({ userId, venueId, isFavorite }) => {
-
-    const updatedUser = {
-      ...loggedInUser,
-      favoriteVenues: isFavorite ? 
-        loggedInUser.favoriteVenues.filter((id) => id !== venueId): // Add venueId to favorites
-        [...loggedInUser.favoriteVenues, venueId], // Remove venueId from favorites
-    };
-
-    const response = await axios({
-        url: `https://happyhour-api.onrender.com/users/${userId}`,
-        method: 'PATCH',
-        headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
-        data: {
-          favoriteVenues: updatedUser.favoriteVenues,
-        }
-    });
-    console.log(response.data);
-    return response.data; 
-  };
-
-  const mutation = useMutation(updateUserFavorites, {
-    onMutate: ({ venueId, isFavorite }) => {
-      const updatedUser = {
-        ...loggedInUser,
-        favoriteVenues: isFavorite
-          ? [...loggedInUser.favoriteVenues, venueId]
-          : loggedInUser.favoriteVenues.filter((id) => id !== venueId),
-      };
-      queryClient.setQueryData(['user', loggedInUser.id], updatedUser);
+  const toggleFavorite = useMutation({
+    mutationFn: () => {
+      const favorites = loggedInUser.favoriteVenues;
+      const favoriteVenues = favorites.includes(venue._id)
+        ? favorites.filter((id) => id !== venue._id)
+        : [...favorites, venue._id];
+      return api(`/users/${loggedInUser._id}`, { method: 'PATCH', body: { favoriteVenues } });
     },
-
-    onSuccess: () => {
-      
-      queryClient.invalidateQueries(['user', loggedInUser.id]);
-    },
+    onSuccess: setLoggedInUser,
   });
 
-  const handleToggleFavorite = (venueId) => {
-    if (loggedInUser) {
-      const isFavorite = loggedInUser.favoriteVenues.includes(venueId);
-      console.log(isFavorite)
-      mutation.mutate({ 
-        userId: loggedInUser._id, 
-        venueId: venueId, 
-        isFavorite });
-    }
-  };
-
-  const handleClick = (e) => {
+  const handleClick = () => {
       setCurrentVenue(venue);
       navigate('/details')
   }
@@ -72,7 +33,7 @@ const VenueCard = ({venue}) => {
     <Card >
       <CardMedia
         component="img"
-        alt="Image Alt Text"
+        alt={venue.name}
         height="200"
         width="20"
         image={venue.img}
@@ -82,14 +43,15 @@ const VenueCard = ({venue}) => {
         <Typography variant="h5" component="div">
           {venue.name}
         </Typography>
-        <Typography variant="body2" color="text.secondary">
+        <Typography variant="body2" component="div" color="text.secondary">
           <StarRating rating={venue.rating} />
           <p>{venue.hours.start} - {venue.hours.end}</p>
           <Button variant="text" color="primary" onClick={handleClick}>Details</Button>
           {isLoggedIn && (
             <IconButton
               color={loggedInUser.favoriteVenues.includes(venue._id) ? 'secondary' : 'default'}
-              onClick={ () => handleToggleFavorite(venue._id)}
+              aria-label="Toggle favorite"
+              onClick={() => toggleFavorite.mutate()}
             >
               <TurnedInSharpIcon />
             </IconButton>
