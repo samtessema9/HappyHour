@@ -9,7 +9,7 @@ import MapIcon from '@mui/icons-material/MapOutlined'
 import Message from '../components/Message'
 import SearchFilters from '../components/SearchFilters'
 import VenueGrid from '../components/VenueGrid'
-import VenueMap, { hasMap } from '../components/VenueMap'
+import VenueMap from '../components/VenueMap'
 import { useVenueSearch } from '../hooks/useVenueSearch'
 
 const TITLES = { near: 'Happy hours near you', all: 'Happy hours everywhere' }
@@ -19,7 +19,6 @@ const ListAndMap = ({ venues, filters, setFilters }) => {
   const isWide = useMediaQuery((theme) => theme.breakpoints.up('md'))
   const list = <VenueGrid venues={venues} dealType={filters.deal} />
 
-  if (!hasMap) return list
   if (isWide) {
     return (
       <Box sx={{ display: 'grid', gridTemplateColumns: '3fr 2fr', gap: 3, alignItems: 'start' }}>
