@@ -31,6 +31,23 @@ const minutesLeft = (happyHour, { day, minutes }) => {
 const minutesUntilStart = (happyHour, { day, minutes }) =>
     runsOn(happyHour, day) && happyHour.start > minutes ? happyHour.start - minutes : null;
 
+// Happy hours that start this early belong to the night before: Friday 12 AM to 2 AM is part of Thursday night.
+const NEW_DAY = 5 * 60;
+
+const toNightOut = ({ days, start, end }) =>
+    start < NEW_DAY ? { days: days.map((day) => (day + 6) % 7), start: start + DAY, end: end + DAY } : { days, start, end };
+
+// Whether one happy hour runs on the day, has started by "startsBy", and is on just before "until" and lasts that long.
+// So 10 PM to midnight does not match "until 7 PM", although it ends later. Anything left out matches.
+const isMatch = (happyHour, { day, startsBy, until }) => {
+    const { days, start, end } = toNightOut(happyHour);
+    return (
+        (day === undefined || runsOn({ days }, day)) &&
+        (startsBy === undefined || start <= startsBy) &&
+        (until === undefined || (start < until && until <= end))
+    );
+};
+
 const isKnown = ({ minutes }) => minutes !== null;
 
 // What is on at the given moment: something now, something starting later that day, or nothing.
@@ -59,4 +76,4 @@ const withStatus = (venue, dealType) => ({
     status: getStatus(withDeal(venue.happyHours, dealType), localTime(venue.timeZone)),
 });
 
-module.exports = { localTime, runsOn, getStatus, withDeal, withStatus };
+module.exports = { localTime, getStatus, isMatch, withDeal, withStatus };

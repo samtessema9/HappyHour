@@ -11,6 +11,7 @@ import SearchFilters from '../components/SearchFilters'
 import VenueGrid from '../components/VenueGrid'
 import VenueMap from '../components/VenueMap'
 import { useVenueSearch } from '../hooks/useVenueSearch'
+import { formatTime } from '../utils/happyHours'
 
 const TITLES = { near: 'Happy hours near you', all: 'Happy hours everywhere' }
 
@@ -80,10 +81,22 @@ const Results = ({ filters, setFilters, clearFilters, position, results }) => {
   return <ListAndMap venues={venues} filters={filters} setFilters={setFilters} />
 }
 
+// "52 places with a happy hour that starts by 3 PM and goes until 7 PM or later", or null without a time search.
+const describeTimes = ({ when, startsBy, until }, count) => {
+  if (when !== 'pick' || !count || !(startsBy || until)) return null
+  const parts = [
+    startsBy && `starts by ${formatTime(Number(startsBy))}`,
+    until && `goes until ${formatTime(Number(until))} or later`,
+  ]
+  return `${count} ${count === 1 ? 'place' : 'places'} with a happy hour that ${parts.filter(Boolean).join(' and ')}`
+}
+
 const Home = () => {
   const search = useVenueSearch()
   const { filters, setFilters, results } = search
   const isLaterOnly = results.data?.isLaterOnly && results.data.venues.length > 0
+
+  const timesFound = describeTimes(filters, results.data?.venues.length)
 
   return (
     <Stack spacing={3}>
@@ -91,6 +104,7 @@ const Home = () => {
       <Typography variant="h1">{TITLES[filters.place] ?? `Happy hours in ${filters.place}`}</Typography>
       <SearchFilters filters={filters} onChange={setFilters} when={isLaterOnly ? 'any' : filters.when} />
       {isLaterOnly && <Typography>No matches on right now. Here are the others.</Typography>}
+      {timesFound && <Typography role="status">{timesFound}</Typography>}
       <Results {...search} />
     </Stack>
   )

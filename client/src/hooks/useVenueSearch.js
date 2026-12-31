@@ -1,9 +1,18 @@
 import { useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { api } from '../api'
-import { parseTime } from '../utils/happyHours'
 
-const DEFAULTS = { q: '', place: 'Seattle', within: '10', when: 'now', day: '', time: '', deal: '', view: 'list' }
+const DEFAULTS = {
+  q: '',
+  place: 'Seattle',
+  within: '10',
+  when: 'now',
+  day: '',
+  startsBy: '',
+  until: '',
+  deal: '',
+  view: 'list',
+}
 const ONE_MINUTE = 60_000
 
 const getPosition = () =>
@@ -14,7 +23,7 @@ const getPosition = () =>
     })
   })
 
-const toQuery = ({ q, place, within, when, day, time, deal }, position) => {
+const toQuery = ({ q, place, within, when, day, startsBy, until, deal }, position) => {
   const query = new URLSearchParams()
   const add = (name, value) => value !== '' && query.set(name, value)
 
@@ -29,7 +38,8 @@ const toQuery = ({ q, place, within, when, day, time, deal }, position) => {
   if (when === 'now' || when === 'today') add('when', when)
   if (when === 'pick') {
     add('day', day)
-    if (time) add('time', parseTime(time))
+    add('startsBy', startsBy)
+    add('until', until)
   }
   return query
 }
