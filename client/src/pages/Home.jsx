@@ -12,7 +12,7 @@ const Home = () => {
     <Stack spacing={3}>
       <title>HappyHour</title>
       <Typography variant="h1">Happy hours</Typography>
-      {isError ? (
+      {isError && !venues ? (
         <Message title="We couldn't load happy hours" action="Try again" onAction={refetch} />
       ) : (
         <VenueGrid venues={venues} />

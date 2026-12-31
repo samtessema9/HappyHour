@@ -20,7 +20,7 @@ const DeleteAccount = ({ onDeleted }) => {
 
   return (
     <>
-      <Button color="error" onClick={() => setIsOpen(true)} sx={{ alignSelf: 'start' }}>
+      <Button color="error" onClick={() => { mutation.reset(); setIsOpen(true) }} sx={{ alignSelf: 'start' }}>
         Delete account
       </Button>
       <Dialog open={isOpen} onClose={() => setIsOpen(false)}>

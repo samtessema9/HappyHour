@@ -15,22 +15,24 @@ const fetchUser = async () => {
 // The signed-in user, or null. This query is the only place the user is kept.
 export const useUser = () => {
   const queryClient = useQueryClient()
-  const { data: user = null, isPending } = useQuery({ queryKey: ['user'], queryFn: fetchUser, staleTime: Infinity })
+  const { data: user = null, isPending, isError, refetch } = useQuery({ queryKey: ['user'], queryFn: fetchUser, staleTime: Infinity })
 
   const setUser = (newUser) => queryClient.setQueryData(['user'], newUser)
 
   return {
     user,
     isPending,
+    isError,
+    refetch,
     setUser,
     signIn: ({ user: newUser, token }) => {
       localStorage.setItem('token', token)
       setUser(newUser)
     },
+    // Loading the home page afresh also clears everything kept for this user.
     signOut: () => {
       localStorage.removeItem('token')
-      setUser(null)
-      queryClient.removeQueries({ queryKey: ['favorites'] })
+      window.location.assign('/')
     },
   }
 }
