@@ -1,16 +1,14 @@
 import {useState} from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import { useNavigate } from 'react-router-dom';
+import { api } from '../api';
 import Avatar from '@mui/material/Avatar';
 import Button from '@mui/material/Button';
 import CssBaseline from '@mui/material/CssBaseline';
 import TextField from '@mui/material/TextField';
-import FormControlLabel from '@mui/material/FormControlLabel';
-import Checkbox from '@mui/material/Checkbox';
 import Link from '@mui/material/Link';
 import Grid from '@mui/material/Grid';
 import Box from '@mui/material/Box';
-import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
+import { LockOutlined as LockOutlinedIcon } from '@mui/icons-material';
 import Typography from '@mui/material/Typography';
 import Container from '@mui/material/Container';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
@@ -19,8 +17,8 @@ function Copyright(props) {
     return (
             <Typography variant="body2" color="text.secondary" align="center" {...props}>
                 {'Copyright © '}
-                <Link color="inherit" href="https://mui.com/">
-                Your Website
+                <Link color="inherit" href="/">
+                HappyHour
                 </Link>{' '}
                 {new Date().getFullYear()}
                 {'.'}
@@ -78,19 +76,11 @@ export default function SignUp() {
         event.preventDefault();
 
         const invalidForm = validateForm(formData)
-        console.log(formData)
-        console.log(invalidForm)
 
         if (!Object.keys(invalidForm).length > 0) {
             try {
-                delete formData.confirmPassword
-
-                const response = await axios({
-                    url: 'https://happyhour-api.onrender.com/users/register',
-                    method: 'POST',
-                    data: formData
-                })
-                console.log(response.data)
+                const { name, userName, password } = formData
+                await api('/users/register', { method: 'POST', body: { name, userName, password } })
 
                 navigate('/signIn')
                 
@@ -102,11 +92,10 @@ export default function SignUp() {
                 })
                 setErrors({})
             } catch (err) {
-                
+                setErrors({ userName: err.message })
             }
 
         } else {
-            console.log('error')
             setErrors(invalidForm)
         }
 
@@ -142,9 +131,8 @@ export default function SignUp() {
                         label="Name"
                         autoFocus
                         onChange={handleChange}
-                        // {...(errors.name) ? error: null}
                     />
-                    {errors.name && <span class="error">{errors.name}</span>}
+                    {errors.name && <span className="error">{errors.name}</span>}
                     </Grid>
                     <Grid item xs={12} sm={6}>
                     <TextField
@@ -156,7 +144,7 @@ export default function SignUp() {
                         autoComplete="Username"
                         onChange={handleChange}
                     />
-                    {errors.userName && <span class="error">{errors.userName}</span>}
+                    {errors.userName && <span className="error">{errors.userName}</span>}
                     </Grid>
                     <Grid item xs={12}>
                     <TextField
@@ -169,7 +157,7 @@ export default function SignUp() {
                         type="password"
                         onChange={handleChange}
                     />
-                    {errors.password && <span class="error">{errors.password}</span>}
+                    {errors.password && <span className="error">{errors.password}</span>}
                     </Grid>
                     <Grid item xs={12}>
                     <TextField
@@ -182,7 +170,7 @@ export default function SignUp() {
                         autoComplete="confirm-password"
                         onChange={handleChange}
                     />
-                    {errors.confirmPassword && <span class="error">{errors.confirmPassword}</span>}
+                    {errors.confirmPassword && <span className="error">{errors.confirmPassword}</span>}
                     </Grid>
                 </Grid>
                 <Button
@@ -190,7 +178,6 @@ export default function SignUp() {
                     fullWidth
                     variant="contained"
                     sx={{ mt: 3, mb: 2 }}
-                    onClick={handleSubmit}
                 >
                     Sign Up
                 </Button>

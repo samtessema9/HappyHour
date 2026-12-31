@@ -1,5 +1,4 @@
-const bcrypt = require('bcrypt');
-const asyncHandler = require('express-async-handler');
+const bcrypt = require('bcryptjs');
 const Users = require('../models/Users');
 const { createToken } = require('../middleware/auth');
 
@@ -9,7 +8,7 @@ const isText = (value) => typeof value === 'string' && value.trim() !== '';
 
 const getCurrentUser = (req, res) => res.json(req.user);
 
-const addUser = asyncHandler(async (req, res) => {
+const addUser = async (req, res) => {
     const { name, userName, password } = req.body;
 
     if (!isText(name) || !isText(userName)) {
@@ -24,9 +23,9 @@ const addUser = asyncHandler(async (req, res) => {
 
     const user = await Users.create({ name, userName, password: await bcrypt.hash(password, 10) });
     res.status(201).json({ user });
-});
+};
 
-const loginUser = asyncHandler(async (req, res) => {
+const loginUser = async (req, res) => {
     const { userName, password } = req.body;
 
     // Requiring plain text also stops query objects from reaching the database.
@@ -36,9 +35,9 @@ const loginUser = asyncHandler(async (req, res) => {
     }
 
     res.json({ user, token: createToken(user) });
-});
+};
 
-const editUser = asyncHandler(async (req, res) => {
+const editUser = async (req, res) => {
     const { name, userName, favoriteVenues } = req.body;
 
     if (typeof userName === 'string' && userName.trim() !== req.user.userName) {
@@ -51,11 +50,11 @@ const editUser = asyncHandler(async (req, res) => {
     if (userName !== undefined) req.user.userName = userName;
     if (favoriteVenues !== undefined) req.user.favoriteVenues = favoriteVenues;
     res.json(await req.user.save());
-});
+};
 
-const deleteUser = asyncHandler(async (req, res) => {
+const deleteUser = async (req, res) => {
     await req.user.deleteOne();
     res.status(204).end();
-});
+};
 
 module.exports = { getCurrentUser, addUser, loginUser, editUser, deleteUser };

@@ -1,18 +1,26 @@
 require('dotenv').config();
 const express = require('express');
-const cors = require('cors');
+const path = require('path');
 const connectToDB = require('./config/db');
 
 const app = express();
+const clientBuild = path.join(__dirname, '../client/dist');
 const port = process.env.PORT || 3001;
 
-app.use(cors());
 app.use(express.json());
+app.use((req, res, next) => {
+    req.body ??= {};
+    next();
+});
 
-app.use('/venues', require('./routes/venueRoutes'));
-app.use('/users', require('./routes/userRoutes'));
+app.use('/api/venues', require('./routes/venueRoutes'));
+app.use('/api/users', require('./routes/userRoutes'));
 
-app.use((req, res) => res.status(404).json({ error: 'Not found' }));
+app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
+
+// Everything else is the React app, which does its own routing.
+app.use(express.static(clientBuild));
+app.get('/{*path}', (req, res) => res.sendFile('index.html', { root: clientBuild }));
 
 // Every controller error ends up here, so one bad request cannot stop the server.
 app.use((err, req, res, next) => {

@@ -1,17 +1,16 @@
-const asyncHandler = require('express-async-handler');
 const Venues = require('../models/Venues');
 
-const getVenues = asyncHandler(async (req, res) => {
+const getVenues = async (req, res) => {
     res.json(await Venues.find());
-});
+};
 
-const getVenueById = asyncHandler(async (req, res) => {
+const getVenueById = async (req, res) => {
     const venue = await Venues.findById(req.params.id);
     if (!venue) return res.status(404).json({ error: 'Venue not found' });
     res.json(venue);
-});
+};
 
-const filterVenues = asyncHandler(async (req, res) => {
+const filterVenues = async (req, res) => {
     const { startTime, endTime, rating, distance, userLocation } = req.body;
     const filters = {};
 
@@ -30,31 +29,31 @@ const filterVenues = asyncHandler(async (req, res) => {
     }
 
     res.json(await Venues.find(filters));
-});
+};
 
 const pickVenueFields = ({ name, img, hours, address, phoneNumber, siteLink }) =>
     Object.fromEntries(
         Object.entries({ name, img, hours, address, phoneNumber, siteLink }).filter(([, value]) => value !== undefined)
     );
 
-const addVenue = asyncHandler(async (req, res) => {
+const addVenue = async (req, res) => {
     const venue = await Venues.create({ ...pickVenueFields(req.body), menu: req.file.buffer });
     res.status(201).json(venue);
-});
+};
 
-const editVenue = asyncHandler(async (req, res) => {
+const editVenue = async (req, res) => {
     const venue = await Venues.findByIdAndUpdate(
         req.params.id,
         { $set: pickVenueFields(req.body) },
-        { new: true, runValidators: true }
+        { returnDocument: 'after', runValidators: true }
     );
     if (!venue) return res.status(404).json({ error: 'Venue not found' });
     res.json(venue);
-});
+};
 
-const deleteVenue = asyncHandler(async (req, res) => {
+const deleteVenue = async (req, res) => {
     await Venues.findByIdAndDelete(req.params.id);
     res.status(204).end();
-});
+};
 
 module.exports = { getVenues, getVenueById, filterVenues, addVenue, editVenue, deleteVenue };

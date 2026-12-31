@@ -1,4 +1,4 @@
-import { useState, useContext } from "react";
+import { useContext } from "react";
 import { PrimaryContext } from "../context/PrimaryContext";
 import { useNavigate } from 'react-router-dom';
 import Profile from "./Profile";
@@ -8,7 +8,7 @@ import './index.css'
 const Navbar = () => {
     const navigate = useNavigate()
 
-    const {isLoggedIn, loggedInUser} = useContext(PrimaryContext)
+    const {isLoggedIn} = useContext(PrimaryContext)
 
     return ( 
         <div id="navbar">

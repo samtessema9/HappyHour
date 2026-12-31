@@ -1,9 +1,9 @@
-import {useState, useEffect, useContext} from 'react';
+import { useContext } from 'react';
 import { PrimaryContext } from '../context/PrimaryContext';
 import { useQuery } from '@tanstack/react-query';
 import './index.css'
 import VenueCard from '../components/Card';
-import axios from 'axios';
+import { api } from '../api';
 import Filter from '../components/Filter';
 
 
@@ -13,14 +13,9 @@ const Home = () => {
     const getVenues = useQuery({
         queryKey: ['venues'],
         queryFn: async () => {
-            const response = await axios({
-                url: 'https://happyhour-api.onrender.com/venues',
-                method: 'GET'
-            })
-            console.log('useQuery ran')
-            setVenues(response.data)
-
-            return response.data
+            const venues = await api('/venues')
+            setVenues(venues)
+            return venues
         }
     })
 
@@ -41,7 +36,7 @@ const Home = () => {
             </div>
             <div id="cards">
                 {venues.map(venue => {
-                    return <VenueCard venue={venue} key={venue.name}/>
+                    return <VenueCard venue={venue} key={venue._id}/>
                 })}
             </div>
             <Filter />

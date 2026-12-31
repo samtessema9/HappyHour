@@ -1,12 +1,12 @@
 import {useState} from 'react';
 import { List, ListItem, ListItemText, ListItemAvatar, Avatar, Button, Divider} from '@mui/material';
-import ImageIcon from '@mui/icons-material/Image';
-import WorkIcon from '@mui/icons-material/Work';
+import { Image as ImageIcon } from '@mui/icons-material';
+import { Work as WorkIcon } from '@mui/icons-material';
 import { useContext } from "react";
 import { useNavigate } from 'react-router-dom';
 import { PrimaryContext } from "../context/PrimaryContext";
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import axios from 'axios';
+import { useMutation } from '@tanstack/react-query';
+import { api } from '../api';
 import "./index.css"
 
 const User = () => {
@@ -14,34 +14,25 @@ const User = () => {
     const navigate = useNavigate()
     const [error, setError] = useState('')
     const {loggedInUser, setIsLoggedIn, setLoggedInUser} = useContext(PrimaryContext)
-    const queryClient = useQueryClient()
-
-    if (Object.keys(loggedInUser).length === 0) {
-        return (
-            <p>Log in to view user page.</p>
-        )
-    }
 
     const deleteUserRequest = useMutation({
-      mutationFn: async () => {
-        const response = await axios({
-          url: `https://happyhour-api.onrender.com/users/${loggedInUser._id}`,
-          method: 'DELETE',
-          headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
-        })
-        return response.data
-      },
+      mutationFn: () => api(`/users/${loggedInUser._id}`, { method: 'DELETE' }),
       onSuccess: () => {
         setLoggedInUser({})
         setIsLoggedIn(false)
         localStorage.clear();
         navigate('/')
       },
-      onError: (err) => {
+      onError: () => {
         setError('Could not delete user')
-        console.log(err)
       }
     })
+
+    if (Object.keys(loggedInUser).length === 0) {
+        return (
+            <p>Log in to view user page.</p>
+        )
+    }
 
   return (
     <List
@@ -86,8 +77,3 @@ const User = () => {
 
 
 export default User;
-
-
-
-
-

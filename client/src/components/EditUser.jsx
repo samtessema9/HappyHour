@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { PrimaryContext } from "../context/PrimaryContext";
 import {useMutation} from '@tanstack/react-query'
 import { Button } from "@mui/material";
-import axios from "axios";
+import { api } from '../api';
 import './index.css';
 
 
@@ -25,22 +25,13 @@ const EditUser = () => {
     }
 
     const editUserRequest = useMutation({
-        mutationFn: async () => {
-            const response = await axios({
-                url: `https://happyhour-api.onrender.com/users/${loggedInUser._id}`,
-                method: 'PATCH',
-                headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
-                data: formData
-            })
-            
-            return response.data
-        },
+        mutationFn: () => api(`/users/${loggedInUser._id}`, { method: 'PATCH', body: formData }),
         onSuccess: (data) => {
             setLoggedInUser(data)
             navigate('/user')
         },
         onError: (err) => {
-            setError({errorMessage: err})
+            setError({errorMessage: err.message})
         }
     })
 

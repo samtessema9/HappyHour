@@ -1,5 +1,4 @@
 import {useState, useEffect} from 'react';
-import axios from 'axios';
 import { GoogleMap, useLoadScript, Marker } from '@react-google-maps/api';
 
 
@@ -15,13 +14,14 @@ const Map = ({location}) => {
 
     useEffect(() => {
         const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(location)}`
-        axios.get(url).then(response => {
+        fetch(url).then(response => response.json()).then(results => {
+            if (!results.length) return
             setCoordinates({
-                lat: parseFloat(response.data[0].lat),
-                lng: parseFloat(response.data[0].lon)
+                lat: parseFloat(results[0].lat),
+                lng: parseFloat(results[0].lon)
             })
         })
-    }, [])
+    }, [location])
 
     if (!isLoaded) return <p>Loading...</p>
 

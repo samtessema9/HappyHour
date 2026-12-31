@@ -1,0 +1,15 @@
+{
+  "name": "happyhour",
+  "private": true,
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "setup": "npm ci --prefix server && npm ci --include=dev --prefix client",
+    "build": "npm run setup && npm run build --prefix client",
+    "start": "npm start --prefix server",
+    "dev:server": "npm run dev --prefix server",
+    "dev:client": "npm run dev --prefix client",
+    "lint": "npm run lint --prefix client"
+  }
+}

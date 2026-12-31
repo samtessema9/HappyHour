@@ -2,8 +2,9 @@ import { useState, useContext } from 'react';
 import { PrimaryContext } from '../context/PrimaryContext';
 import { useMutation } from '@tanstack/react-query';
 import dayjs from 'dayjs';
-import moment from 'moment';
-import axios from 'axios';
+import { api } from '../api';
+
+const formatTime = (time) => dayjs(`2000-01-01T${time}`).format('h:mma');
 
 const Filter = () => {
     const { setVenues } = useContext(PrimaryContext);
@@ -13,10 +14,6 @@ const Filter = () => {
         endTime: '',
         rating: '',
         distance: '',
-        userLocation: {
-            lat: null,
-            lon: null,
-        },
     });
 
     const handleChange = (e) => {
@@ -27,73 +24,29 @@ const Filter = () => {
         });
     };
 
-    const handleApplyFilters = async () => {
-        let updatedFormData;
-        if ("geolocation" in navigator) {
-            try {
-                const position = await new Promise((resolve, reject) => {
-                    navigator.geolocation.getCurrentPosition(resolve, reject);
-                });
-
-                const latitude = position.coords.latitude;
-                const longitude = position.coords.longitude;
-
-                updatedFormData = {
-                    ...formData,
-                    userLocation: {
-                        lat: latitude,
-                        lon: longitude
-                    }
-                };
-
-                setFormData(updatedFormData);
-
-                
-            } catch (error) {
-                console.error("Error getting location:", error.message);
-            }
-            finally {
-                requestFilteredVenues.mutate(updatedFormData);
-            }
-            
-
-        } else {
-            console.error("Geolocation is not supported by this browser.");
-        }
-    };
+    const getLocation = () =>
+        new Promise((resolve, reject) => {
+            navigator.geolocation.getCurrentPosition(
+                ({ coords }) => resolve({ lat: coords.latitude, lon: coords.longitude }),
+                reject
+            );
+        });
 
     const requestFilteredVenues = useMutation({
         mutationFn: async () => {
-            console.log('filter request ran');
-            console.log(formData);
-            let queries = {};
-            for (let query in formData) {
-                if (formData[query] !== '') {
-                    if (query === "startTime" || query === "endTime") {
-                        queries[query] = moment(formData[query], "HH:mm").format("h:mmA");
-                    } else {
-                        queries[query] = formData[query];
-                    }
-                }
-            }
-            console.log(queries);
-
-            const response = await axios({
-                url: `https://happyhour-api.onrender.com/venues/filter`,
-                method: 'POST',
-                data: queries
-            });
-
-            return response.data;
+            const { startTime, endTime, rating, distance } = formData;
+            const body = {
+                ...(startTime && { startTime: formatTime(startTime) }),
+                ...(endTime && { endTime: formatTime(endTime) }),
+                ...(rating && { rating }),
+                ...(distance && { distance, userLocation: await getLocation() }),
+            };
+            return api('/venues/filter', { method: 'POST', body });
         },
-        onSuccess: (data) => {
-            console.log(data);
-            setVenues(data);
-        },
-        onError: (err) => {
-            console.error(err);
-        },
+        onSuccess: setVenues,
     });
+
+    const handleApplyFilters = () => requestFilteredVenues.mutate();
 
     return (
         <div id='filters'>
@@ -134,7 +87,6 @@ const Filter = () => {
                     step="5" 
                     name='distance'
                     onChange={handleChange}
-                    onClick={handleApplyFilters}
                 />
             </div>
             <button 
@@ -144,7 +96,7 @@ const Filter = () => {
                 Apply Filters
             </button>
             {requestFilteredVenues.isError && <p>Error loading venues.</p>}
-            {requestFilteredVenues.isLoading && <p>Loading...</p>}
+            {requestFilteredVenues.isPending && <p>Loading...</p>}
             {requestFilteredVenues.isSuccess && (
                 <div>
                     {requestFilteredVenues.data.length === 0 ? (
