@@ -1,4 +1,4 @@
-import { useParams } from 'react-router-dom'
+import { Link as RouterLink, useParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
@@ -9,9 +9,11 @@ import Typography from '@mui/material/Typography'
 import { api } from '../api'
 import FavoriteButton from '../components/FavoriteButton'
 import Message from '../components/Message'
+import ReportButton from '../components/ReportButton'
 import StatusLabel from '../components/StatusLabel'
 import VenueMap from '../components/VenueMap'
 import VenuePhoto from '../components/VenuePhoto'
+import { useUser } from '../hooks/useUser'
 import { DEAL_LABELS, formatDays, formatHours } from '../utils/happyHours'
 
 const directionsUrl = ({ name, address }) =>
@@ -19,6 +21,7 @@ const directionsUrl = ({ name, address }) =>
 
 const Venue = () => {
   const { id } = useParams()
+  const { user } = useUser()
   const { data: venue, error, refetch } = useQuery({ queryKey: ['venue', id], queryFn: () => api(`/venues/${id}`) })
 
   if (error?.status < 500) return <Message title="We couldn't find that venue" action="See all happy hours" to="/" />
@@ -75,6 +78,20 @@ const Venue = () => {
           )}
         </Stack>
         {venue.phone && <Link href={`tel:${venue.phone}`}>{venue.phone}</Link>}
+
+        <Stack direction="row" useFlexGap spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
+          <Typography variant="body2" color="text.secondary">
+            {venue.verifiedAt
+              ? `Verified ${new Date(venue.verifiedAt).toLocaleDateString('en-US', { dateStyle: 'medium' })}`
+              : 'Not verified yet'}
+          </Typography>
+          <ReportButton venue={venue} />
+          {user?.isAdmin && (
+            <Button size="small" component={RouterLink} to={`/venues/${venue._id}/edit`}>
+              Edit
+            </Button>
+          )}
+        </Stack>
       </Stack>
       <Box sx={{ gridColumn: '1 / -1', height: 320, borderRadius: 1, overflow: 'hidden' }}>
         <VenueMap venues={[venue]} />

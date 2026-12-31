@@ -1,9 +1,14 @@
+const Reports = require('../models/Reports');
 const Venues = require('../models/Venues');
+const geocode = require('../utils/geocode');
 const { runsOn, getStatus, withDeal, withStatus } = require('../utils/happyHours');
 
 const METERS_PER_MILE = 1609.34;
 const STATE_ORDER = { now: 0, later: 1, none: 2 };
-const EDITABLE_FIELDS = ['name', 'img', 'address', 'city', 'location', 'phone', 'website', 'menuUrl', 'happyHours'];
+const DETAIL_FIELDS = ['name', 'img', 'address', 'phone', 'website', 'menuUrl', 'happyHours'];
+
+// Leaves out submissions awaiting review, and any venue scripts/migrateVenues.js has not converted yet.
+const PUBLIC = { isPending: { $ne: true }, happyHours: { $exists: true } };
 
 const badRequest = (message) => Object.assign(new Error(message), { status: 400 });
 
@@ -23,8 +28,7 @@ const parsePoint = (value) => {
 const containsText = (text) => new RegExp(text.replaceAll('\0', '').trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
 
 const buildFilter = ({ q, city, deal }) => {
-    // Skips any venue that scripts/migrateVenues.js has not converted yet.
-    const filter = { happyHours: { $exists: true } };
+    const filter = { ...PUBLIC };
     if (city) filter.city = String(city);
     if (deal) filter['happyHours.deals.type'] = String(deal);
     if (q) {
@@ -91,28 +95,35 @@ const getVenues = async (req, res) => {
 };
 
 const getCities = async (req, res) => {
-    res.json((await Venues.distinct('city')).sort());
+    res.json((await Venues.distinct('city', PUBLIC)).sort());
 };
 
 const getVenueById = async (req, res) => {
-    const venue = await Venues.findById(req.params.id).lean();
+    const venue = await Venues.findOne({ ...PUBLIC, _id: req.params.id }).lean();
     if (!venue) return res.status(404).json({ error: 'Venue not found' });
     res.json(withStatus(venue));
 };
 
-const editVenue = async (req, res) => {
-    const venue = await Venues.findById(req.params.id);
+const pickDetails = (body) =>
+    Object.fromEntries(DETAIL_FIELDS.filter((field) => body[field] !== undefined).map((field) => [field, body[field]]));
+
+const addVenue = async (req, res) => {
+    const { isAdmin } = req.user;
+    const venue = new Venues({
+        ...pickDetails(req.body),
+        ...(await geocode(req.body.address)),
+        isPending: !isAdmin,
+        ...(isAdmin && { verifiedAt: new Date() }),
+    });
+    res.status(201).json(await venue.save());
+};
+
+const reportVenue = async (req, res) => {
+    const venue = await Venues.exists({ ...PUBLIC, _id: req.params.id });
     if (!venue) return res.status(404).json({ error: 'Venue not found' });
 
-    for (const field of EDITABLE_FIELDS) {
-        if (req.body[field] !== undefined) venue[field] = req.body[field];
-    }
-    res.json(await venue.save());
+    await Reports.create({ venue: venue._id, message: req.body.message });
+    res.status(201).end();
 };
 
-const deleteVenue = async (req, res) => {
-    await Venues.findByIdAndDelete(req.params.id);
-    res.status(204).end();
-};
-
-module.exports = { getVenues, getCities, getVenueById, editVenue, deleteVenue };
+module.exports = { PUBLIC, pickDetails, getVenues, getCities, getVenueById, addVenue, reportVenue };

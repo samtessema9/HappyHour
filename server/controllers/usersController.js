@@ -3,6 +3,7 @@ const Users = require('../models/Users');
 const Venues = require('../models/Venues');
 const { createToken } = require('../middleware/auth');
 const { withStatus } = require('../utils/happyHours');
+const { PUBLIC } = require('./venuesController');
 
 const MIN_PASSWORD_LENGTH = 6;
 
@@ -61,9 +62,7 @@ const deleteUser = async (req, res) => {
 };
 
 const getFavorites = async (req, res) => {
-    const venues = await Venues.find({ _id: { $in: req.user.favoriteVenues }, happyHours: { $exists: true } })
-        .sort('name')
-        .lean();
+    const venues = await Venues.find({ ...PUBLIC, _id: { $in: req.user.favoriteVenues } }).sort('name').lean();
     res.json(venues.map((venue) => withStatus(venue)));
 };
 

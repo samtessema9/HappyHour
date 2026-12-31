@@ -5,8 +5,11 @@ import Header from './components/Header'
 import Message from './components/Message'
 import RequireUser from './components/RequireUser'
 import Account from './pages/Account'
+import AddVenue from './pages/AddVenue'
+import EditVenue from './pages/EditVenue'
 import Favorites from './pages/Favorites'
 import Home from './pages/Home'
+import ReviewQueue from './pages/ReviewQueue'
 import SignIn from './pages/SignIn'
 import SignUp from './pages/SignUp'
 import Venue from './pages/Venue'
@@ -36,6 +39,11 @@ const App = () => {
           <Route element={<RequireUser />}>
             <Route path="/favorites" element={<Favorites />} />
             <Route path="/account" element={<Account />} />
+            <Route path="/venues/new" element={<AddVenue />} />
+          </Route>
+          <Route element={<RequireUser admin />}>
+            <Route path="/venues/:id/edit" element={<EditVenue />} />
+            <Route path="/review" element={<ReviewQueue />} />
           </Route>
           <Route path="*" element={<Message title="Page not found" action="See all happy hours" to="/" />} />
         </Routes>
