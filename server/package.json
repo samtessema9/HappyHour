@@ -4,8 +4,8 @@
   "description": "server for happyhour app",
   "main": "server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "node server.js"
+    "start": "node server.js",
+    "make-admin": "node scripts/makeAdmin.js"
   },
   "author": "sam tessema",
   "license": "ISC",

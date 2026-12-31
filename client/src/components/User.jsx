@@ -26,7 +26,8 @@ const User = () => {
       mutationFn: async () => {
         const response = await axios({
           url: `https://happyhour-api.onrender.com/users/${loggedInUser._id}`,
-          method: 'DELETE'
+          method: 'DELETE',
+          headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
         })
         return response.data
       },
