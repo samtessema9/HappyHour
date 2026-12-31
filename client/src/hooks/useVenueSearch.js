@@ -1,5 +1,5 @@
 import { useSearchParams } from 'react-router-dom'
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { api } from '../api'
 import { parseTime } from '../utils/happyHours'
 
@@ -64,7 +64,6 @@ export const useVenueSearch = () => {
     queryKey: ['venues', toQuery(filters, position.data).toString(), choseWhen],
     queryFn: search,
     enabled: !isNear || position.isSuccess,
-    placeholderData: keepPreviousData,
     refetchInterval: ONE_MINUTE,
   })
 

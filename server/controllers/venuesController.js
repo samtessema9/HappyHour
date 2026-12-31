@@ -1,5 +1,5 @@
 const Venues = require('../models/Venues');
-const { runsOn, getStatus, withStatus } = require('../utils/happyHours');
+const { runsOn, getStatus, withDeal, withStatus } = require('../utils/happyHours');
 
 const METERS_PER_MILE = 1609.34;
 const STATE_ORDER = { now: 0, later: 1, none: 2 };
@@ -20,7 +20,7 @@ const parsePoint = (value) => {
     return [parseNumber(lon ?? '', 'location', -180, 180), parseNumber(lat, 'location', -90, 90)];
 };
 
-const containsText = (text) => new RegExp(text.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+const containsText = (text) => new RegExp(text.replaceAll('\0', '').trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
 
 const buildFilter = ({ q, city, deal }) => {
     // Skips any venue that scripts/migrateVenues.js has not converted yet.
@@ -60,13 +60,14 @@ const findVenues = (filter, near, within) => {
 //   near    "lat,lon"; adds a distance in miles and sorts by it
 //   within  miles, with "near"
 const getVenues = async (req, res) => {
-    const { when } = req.query;
+    const { when, deal } = req.query;
     const day = parseNumber(req.query.day, 'day', 0, 6);
     const time = parseNumber(req.query.time, 'time', 0, 1439);
     const near = parsePoint(req.query.near);
     const within = parseNumber(req.query.within, 'distance', 0.1, 500);
 
-    const isOnAt = ({ happyHours }) => {
+    const isOnAt = (venue) => {
+        const happyHours = withDeal(venue.happyHours, deal);
         if (time === undefined) return day === undefined || happyHours.some((happyHour) => runsOn(happyHour, day));
         const days = day === undefined ? [0, 1, 2, 3, 4, 5, 6] : [day];
         return days.some((each) => getStatus(happyHours, { day: each, minutes: time }).state === 'now');
@@ -75,7 +76,7 @@ const getVenues = async (req, res) => {
         (when !== 'now' || status.state === 'now') && (when !== 'today' || status.state !== 'none');
 
     const venues = (await findVenues(buildFilter(req.query), near, within))
-        .map(withStatus)
+        .map((venue) => withStatus(venue, deal))
         .filter((venue) => isOnAt(venue) && matchesWhen(venue));
 
     if (!near) {

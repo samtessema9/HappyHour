@@ -22,7 +22,7 @@ const Venue = () => {
   const { data: venue, error, refetch } = useQuery({ queryKey: ['venue', id], queryFn: () => api(`/venues/${id}`) })
 
   if (error?.status < 500) return <Message title="We couldn't find that venue" action="See all happy hours" to="/" />
-  if (error) return <Message title="We couldn't load this venue" action="Try again" onAction={refetch} />
+  if (error && !venue) return <Message title="We couldn't load this venue" action="Try again" onAction={refetch} />
   if (!venue) return <Skeleton variant="rounded" height={400} />
 
   return (
