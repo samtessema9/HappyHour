@@ -7,7 +7,9 @@
     "start": "node server.js",
     "dev": "node --watch server.js",
     "make-admin": "node scripts/makeAdmin.js",
-    "migrate-venues": "node scripts/migrateVenues.js"
+    "migrate-venues": "node scripts/migrateVenues.js",
+    "find-venues": "node scripts/findVenues.js",
+    "check-readings": "node scripts/checkReadings.js"
   },
   "author": "sam tessema",
   "license": "ISC",
@@ -19,5 +21,10 @@
     "mongoose": "^9.14.2",
     "tz-lookup": "^6.1.25"
   },
-  "private": true
+  "private": true,
+  "devDependencies": {
+    "cheerio": "^1.2.0",
+    "robots-parser": "^3.1.3",
+    "unpdf": "^3.1.1"
+  }
 }
