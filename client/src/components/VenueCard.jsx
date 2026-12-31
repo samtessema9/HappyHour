@@ -5,10 +5,13 @@ import CardActionArea from '@mui/material/CardActionArea'
 import Typography from '@mui/material/Typography'
 import { formatDays, formatHours } from '../utils/happyHours'
 import FavoriteButton from './FavoriteButton'
+import StatusLabel from './StatusLabel'
 import VenuePhoto from './VenuePhoto'
 
-const VenueCard = ({ venue }) => {
-  const [happyHour] = venue.happyHours
+const VenueCard = ({ venue, dealType }) => {
+  // While something is on or coming up today, show only a deal that applies then.
+  const deals = venue.status.deals ?? venue.happyHours.flatMap((happyHour) => happyHour.deals)
+  const topDeal = deals.find(({ type }) => type === dealType) ?? deals[0]
 
   return (
     <Card variant="outlined" sx={{ position: 'relative', height: '100%' }}>
@@ -18,15 +21,26 @@ const VenueCard = ({ venue }) => {
         sx={{ height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'stretch', justifyContent: 'start' }}
       >
         <VenuePhoto src={venue.img} sx={{ width: '100%', aspectRatio: '16 / 9' }} />
+        <StatusLabel status={venue.status} sx={{ position: 'absolute', top: 12, left: 12 }} />
         <Box sx={{ p: 2 }}>
           <Typography variant="h3" component="h2" gutterBottom>
             {venue.name}
           </Typography>
-          <Typography sx={{ fontWeight: 600 }}>{formatHours(happyHour)}</Typography>
+          {topDeal && (
+            <Typography color="primary" sx={{ fontWeight: 600 }}>
+              {topDeal.text}
+            </Typography>
+          )}
+          {venue.happyHours.map((happyHour, index) => (
+            <Typography key={index}>
+              {formatHours(happyHour)}
+              <Typography component="span" variant="body2" color="text.secondary">
+                {` · ${formatDays(happyHour.days)}`}
+              </Typography>
+            </Typography>
+          ))}
           <Typography variant="body2" color="text.secondary">
-            {formatDays(happyHour.days)}
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
+            {venue.distance !== undefined && `${venue.distance.toFixed(1)} mi · `}
             {venue.address}
           </Typography>
         </Box>

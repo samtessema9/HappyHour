@@ -9,8 +9,9 @@ import Typography from '@mui/material/Typography'
 import { api } from '../api'
 import FavoriteButton from '../components/FavoriteButton'
 import Message from '../components/Message'
+import StatusLabel from '../components/StatusLabel'
 import VenuePhoto from '../components/VenuePhoto'
-import { formatDays, formatHours } from '../utils/happyHours'
+import { DEAL_LABELS, formatDays, formatHours } from '../utils/happyHours'
 
 const directionsUrl = ({ name, address }) =>
   `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${name}, ${address}`)}`
@@ -33,7 +34,10 @@ const Venue = () => {
             <Typography variant="h1" gutterBottom>
               {venue.name}
             </Typography>
-            <Typography color="text.secondary">{venue.address}</Typography>
+            <Typography color="text.secondary" gutterBottom>
+              {venue.address}
+            </Typography>
+            <StatusLabel status={venue.status} sx={{ display: 'inline-block' }} />
           </div>
           <FavoriteButton venue={venue} sx={{ border: 1, borderColor: 'divider' }} />
         </Stack>
@@ -45,6 +49,11 @@ const Venue = () => {
                 {formatHours(happyHour)}
               </Typography>
               <Typography color="text.secondary">{formatDays(happyHour.days)}</Typography>
+              {happyHour.deals.map((deal) => (
+                <Typography key={`${deal.type}-${deal.text}`} sx={{ mt: 0.5 }}>
+                  <strong>{DEAL_LABELS[deal.type]}:</strong> {deal.text}
+                </Typography>
+              ))}
             </div>
           ))}
         </Stack>

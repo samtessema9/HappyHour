@@ -31,17 +31,32 @@ const minutesLeft = (happyHour, { day, minutes }) => {
 const minutesUntilStart = (happyHour, { day, minutes }) =>
     runsOn(happyHour, day) && happyHour.start > minutes ? happyHour.start - minutes : null;
 
-// What a venue has on at the given moment: on now, starting later that day, or nothing.
-const getStatus = (happyHours, at) => {
-    const left = happyHours.map((happyHour) => minutesLeft(happyHour, at)).filter((value) => value !== null);
-    if (left.length) return { state: 'now', minutes: Math.max(...left) };
+const isKnown = ({ minutes }) => minutes !== null;
 
-    const until = happyHours.map((happyHour) => minutesUntilStart(happyHour, at)).filter((value) => value !== null);
-    if (until.length) return { state: 'later', minutes: Math.min(...until) };
+// What is on at the given moment: something now, something starting later that day, or nothing.
+// "minutes" is how long until it ends or starts, "at" is that time on the venue's clock,
+// and "deals" are the ones that apply then.
+const getStatus = (happyHours, at) => {
+    const measure = (toMinutes) =>
+        happyHours.map((happyHour) => ({ minutes: toMinutes(happyHour, at), deals: happyHour.deals })).filter(isKnown);
+    const describe = (state, { minutes, deals }) => ({ state, minutes, at: (at.minutes + minutes) % DAY, deals });
+
+    const [lastToEnd] = measure(minutesLeft).sort((a, b) => b.minutes - a.minutes);
+    if (lastToEnd) return describe('now', lastToEnd);
+
+    const [firstToStart] = measure(minutesUntilStart).sort((a, b) => a.minutes - b.minutes);
+    if (firstToStart) return describe('later', firstToStart);
 
     return { state: 'none' };
 };
 
-const withStatus = (venue) => ({ ...venue, status: getStatus(venue.happyHours, localTime(venue.timeZone)) });
+// With a deal type, only the happy hours that offer it count.
+const withDeal = (happyHours, dealType) =>
+    dealType ? happyHours.filter(({ deals }) => deals.some(({ type }) => type === dealType)) : happyHours;
 
-module.exports = { localTime, runsOn, getStatus, withStatus };
+const withStatus = (venue, dealType) => ({
+    ...venue,
+    status: getStatus(withDeal(venue.happyHours, dealType), localTime(venue.timeZone)),
+});
+
+module.exports = { localTime, runsOn, getStatus, withDeal, withStatus };
