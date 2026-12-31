@@ -2,7 +2,7 @@ import { useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PrimaryContext } from '../context/PrimaryContext';
 import { useMutation } from '@tanstack/react-query';
-import StarRating from './Rating';
+import { formatHours } from '../utils/happyHours';
 import { Card, CardMedia, CardContent, Typography, Button, IconButton } from '@mui/material';
 import { TurnedInSharp as TurnedInSharpIcon } from '@mui/icons-material';
 import { api } from '../api';
@@ -44,8 +44,7 @@ const VenueCard = ({venue}) => {
           {venue.name}
         </Typography>
         <Typography variant="body2" component="div" color="text.secondary">
-          <StarRating rating={venue.rating} />
-          <p>{venue.hours.start} - {venue.hours.end}</p>
+          <p>{formatHours(venue.happyHours[0])}</p>
           <Button variant="text" color="primary" onClick={handleClick}>Details</Button>
           {isLoggedIn && (
             <IconButton

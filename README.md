@@ -34,3 +34,13 @@ One Node service, from the root of the repository:
 ```sh
 cd server && npm run make-admin -- <username>
 ```
+
+## Convert venues from the first version
+
+Venues saved before happy hours had days and map points need converting once:
+
+```sh
+cd server
+npm run migrate-venues              # shows what would change
+npm run migrate-venues -- --apply   # saves a backup file, then converts
+```

@@ -1,66 +1,26 @@
-import { useContext, useState } from 'react';
+import { useContext } from 'react';
 import { Navigate } from 'react-router-dom';
 import { PrimaryContext } from '../context/PrimaryContext';
 import Map from '../components/Map';
-import StarRating from '../components/Rating';
+import { formatDays, formatHours } from '../utils/happyHours';
 
 const Details = () => {
   const { currentVenue } = useContext(PrimaryContext);
-  const [displayMenu, setDisplayMenu] = useState(false);
-  let imageUrl = null;
 
-  if (Object.keys(currentVenue).length === 0) {
-    return <Navigate to="/" />;
-  }
-
-  const scrollToSection = () => {
-    const section = document.getElementById('menuImg');
-
-    section.scrollIntoView({
-      behavior: 'smooth',
-      block: 'center',
-    });
-  };
-
-  const hasMenu = Boolean(currentVenue.menu);
-
-  if (hasMenu) {
-    const uint8Array = new Uint8Array(currentVenue.menu.data);
-    const blob = new Blob([uint8Array], { type: 'image/*' });
-
-    // Create a URL for the Blob
-    imageUrl = URL.createObjectURL(blob);
-  }
+  if (!currentVenue._id) return <Navigate to="/" />;
 
   return (
     <div id="details">
       <div id="info">
-        {currentVenue.img && <img src={currentVenue.img} />}
+        {currentVenue.img && <img src={currentVenue.img} alt="" referrerPolicy="no-referrer" />}
         <h1>{currentVenue.name}</h1>
-        <StarRating rating={currentVenue.rating} />
-        <p>
-          {currentVenue.hours.start} - {currentVenue.hours.end}
-        </p>
-        <p>{currentVenue.address.address}</p>
-        {hasMenu && (
-          <>
-            <button
-              onClick={() => {
-                setDisplayMenu(!displayMenu);
-                scrollToSection();
-              }}
-            >
-              Menu
-            </button>
-            <img
-              id="menuImg"
-              src={imageUrl}
-              style={{ display: displayMenu ? 'block' : 'none' }}
-            />
-          </>
-        )}
+        {currentVenue.happyHours.map((happyHour, index) => (
+          <p key={index}>{formatDays(happyHour.days)}, {formatHours(happyHour)}</p>
+        ))}
+        <p>{currentVenue.address}</p>
+        {currentVenue.menuUrl && <a href={currentVenue.menuUrl} target="_blank" rel="noreferrer">Menu</a>}
       </div>
-      <Map location={currentVenue.address.address} />
+      <Map coordinates={currentVenue.location.coordinates} />
     </div>
   );
 };
