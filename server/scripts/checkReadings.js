@@ -41,10 +41,10 @@ const toDeal = (text) => {
 
 // Each time must appear in a quote, unless the quote gives it in words.
 const checkTimes = (hours, quote) => {
-    if (/close|open|all (day|night)|noon|midnight/.test(quote)) return;
+    if (/close|open|all[ -](day|night)|noon|midnight/.test(quote)) return;
     for (const time of hours.flatMap((text) => text.split(' ')[1].split('-'))) {
         const [hour, minutes] = time.split(':').map(Number);
-        const shown = `(^|[^\\d:])0?(${hour}|${hour % 12 || 12})${minutes ? `:${minutes}` : '(:00)?'}(?![\\d:])`;
+        const shown = `(^|[^\\d:])0?(${hour}|${hour % 12 || 12})${minutes ? `[:.]${minutes}` : '(:00)?'}(?![\\d:])`;
         if (!new RegExp(shown).test(quote)) throw new Error(`${time} is not in the quotes`);
     }
 };
