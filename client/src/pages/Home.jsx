@@ -1,12 +1,58 @@
 import Alert from '@mui/material/Alert'
+import Box from '@mui/material/Box'
+import Fab from '@mui/material/Fab'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
+import useMediaQuery from '@mui/material/useMediaQuery'
+import ListIcon from '@mui/icons-material/FormatListBulleted'
+import MapIcon from '@mui/icons-material/MapOutlined'
 import Message from '../components/Message'
 import SearchFilters from '../components/SearchFilters'
 import VenueGrid from '../components/VenueGrid'
+import VenueMap, { hasMap } from '../components/VenueMap'
 import { useVenueSearch } from '../hooks/useVenueSearch'
 
 const TITLES = { near: 'Happy hours near you', all: 'Happy hours everywhere' }
+
+// List and map side by side on wide screens, one at a time with a button on phones.
+const ListAndMap = ({ venues, filters, setFilters }) => {
+  const isWide = useMediaQuery((theme) => theme.breakpoints.up('md'))
+  const list = <VenueGrid venues={venues} dealType={filters.deal} />
+
+  if (!hasMap) return list
+  if (isWide) {
+    return (
+      <Box sx={{ display: 'grid', gridTemplateColumns: '3fr 2fr', gap: 3, alignItems: 'start' }}>
+        {list}
+        <Box sx={{ position: 'sticky', top: 88, height: 'calc(100vh - 112px)', borderRadius: 1, overflow: 'hidden' }}>
+          <VenueMap venues={venues ?? []} />
+        </Box>
+      </Box>
+    )
+  }
+
+  const isMap = filters.view === 'map'
+  return (
+    <>
+      {isMap ? (
+        <Box sx={{ height: '65vh', borderRadius: 1, overflow: 'hidden' }}>
+          <VenueMap venues={venues ?? []} />
+        </Box>
+      ) : (
+        list
+      )}
+      <Fab
+        variant="extended"
+        color="primary"
+        onClick={() => setFilters({ view: isMap ? 'list' : 'map' }, { replace: true })}
+        sx={{ position: 'fixed', bottom: 24, left: '50%', transform: 'translateX(-50%)', gap: 1 }}
+      >
+        {isMap ? <ListIcon /> : <MapIcon />}
+        {isMap ? 'List' : 'Map'}
+      </Fab>
+    </>
+  )
+}
 
 const Results = ({ filters, setFilters, clearFilters, position, results }) => {
   if (filters.place === 'near' && position.isError) {
@@ -31,7 +77,7 @@ const Results = ({ filters, setFilters, clearFilters, position, results }) => {
       </Message>
     )
   }
-  return <VenueGrid venues={results.data?.venues} dealType={filters.deal} />
+  return <ListAndMap venues={results.data?.venues} filters={filters} setFilters={setFilters} />
 }
 
 const Home = () => {

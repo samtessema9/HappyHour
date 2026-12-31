@@ -3,7 +3,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { api } from '../api'
 import { parseTime } from '../utils/happyHours'
 
-const DEFAULTS = { q: '', place: 'Seattle', within: '10', when: 'now', day: '', time: '', deal: '' }
+const DEFAULTS = { q: '', place: 'Seattle', within: '10', when: 'now', day: '', time: '', deal: '', view: 'list' }
 const ONE_MINUTE = 60_000
 
 const getPosition = () =>
@@ -61,7 +61,7 @@ export const useVenueSearch = () => {
   }
 
   const results = useQuery({
-    queryKey: ['venues', filters, choseWhen, isNear && position.data],
+    queryKey: ['venues', toQuery(filters, position.data).toString(), choseWhen],
     queryFn: search,
     enabled: !isNear || position.isSuccess,
     placeholderData: keepPreviousData,
